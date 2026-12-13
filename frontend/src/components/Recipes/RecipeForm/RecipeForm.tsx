@@ -82,7 +82,7 @@ function RecipeForm() {
       ingredients: ingredients,
       categories: categories
     })
-    navigate(importState?.returnTo ?? '/recipes');
+    navigate(importState?.returnTo ?? '/');
   }
 
   return (
@@ -146,7 +146,8 @@ function RecipeForm() {
               isError={isErrorIngredientSearch} 
               error={errorIngredientSearch} 
               searchResult={ingredientList} 
-              emptySearchMsg="No ingredients found" 
+              emptySearchMsg="No ingredients found"
+              onCreateItem={({searchItemID, searchItem}) => addIngredient({searchedIngredientID : searchItemID, searchedIngredient : searchItem})}
               onSelectItem={({searchItemID, searchItem}) => addIngredient({searchedIngredientID : searchItemID, searchedIngredient : searchItem})} 
               inputProps={{ name: "ingredient", id: "ingredient" }}
               addOption={true}

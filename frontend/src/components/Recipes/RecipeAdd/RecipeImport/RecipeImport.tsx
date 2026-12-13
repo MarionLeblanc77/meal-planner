@@ -43,7 +43,7 @@ function RecipeImport() {
     const state: ImportReviewState = {
       importDraft: draft,
       imported,
-      returnTo: result.recipes.length > 1 ? "/recipes/import" : "/recipes",
+      returnTo: result.recipes.length > 1 ? "/recipes/import" : "/",
     }
     navigate("/recipes/import/review", { state })
   }
