@@ -107,7 +107,7 @@ export const IngredientMatchSchema = z.object({
       name: z
         .string()
         .min(1)
-        .describe('Canonical English name: lowercase, singular, generic, e.g. "sweet potato"'),
+        .describe('Canonical English name: singular, generic, e.g. "Sweet potato"'),
       existingId: z
         .number()
         .int()
