@@ -23,7 +23,7 @@ function Recipe() {
               {/* TODO?: Make a unique delete button component if it makes sens visually */}
               <button type="button" onClick={() => {
                 deleteRecipe.mutate(recipe.id)
-                navigate('/recipes');
+                navigate('/');
               }} >X</button>
               <p> Base Portions: {recipe.basePortions}</p>
               <p> Status: {recipeStatusLabels[recipe.status]}</p>
