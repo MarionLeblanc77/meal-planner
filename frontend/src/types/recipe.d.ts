@@ -6,6 +6,7 @@ export interface Recipe {
   instructions?: string
   basePortions?: number
   status: RecipeStatus
+  originalSource?: string
   ingredients: Ingredient[]
   categories: Category[]
 }
@@ -15,6 +16,7 @@ export type RecipeInput = {
   instructions?: Recipe['instructions']
   basePortions?: Recipe['basePortions']
   status?: Recipe['status']
+  originalSource?: Recipe['originalSource']
   ingredients?: Recipe['ingredients']
   ingredientIds?: number[]
   hasAllIngredients?: boolean

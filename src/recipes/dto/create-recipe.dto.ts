@@ -27,7 +27,12 @@ export class CreateRecipeDto {
   @Type(() => Number)
   @IsEnum(RecipeStatus)
   status: RecipeStatus = RecipeStatus.Totry;
-  
+
+  @IsOptional()
+  @IsString()
+  @Length(1, 255)
+  originalSource?: string;
+
   @IsArray()
   @IsOptional()
   @ValidateNested({ each: true })

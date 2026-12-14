@@ -52,4 +52,14 @@ export class RecipesController {
   async remove(@Param('id') id: number) : Promise<void> {
     return this.recipesService.remove(id);
   }
+    
+  @Post('sources/search')
+  async searchSources(@Body() searchInput: { name: string }) : Promise<{ name: string }[]> {
+    return this.recipesService.searchSources(searchInput.name);
+  }
+    
+  @Post('sources/search/top10')
+  async findTop10Sources() : Promise<{ name: string }[]> {
+    return this.recipesService.findTop10Sources();
+  }
 }

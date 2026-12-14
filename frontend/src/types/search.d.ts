@@ -1,7 +1,7 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 
 export type Searchable = {
-  id: number
+  id?: number
   name: string
 }
 
