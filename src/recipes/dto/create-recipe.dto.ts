@@ -33,6 +33,29 @@ export class CreateRecipeDto {
   @Length(1, 255)
   originalSource?: string;
 
+  @Type(() => Number)
+  @IsOptional()
+  @IsInt()
+  ovenTemperatureCelsius?: number;
+  
+  @IsOptional()
+  @IsString()
+  ovenMode?: string;
+
+  @Type(() => Number)
+  @IsOptional()
+  @IsInt()
+  cookMinutes?: number;
+
+  @Type(() => Number)
+  @IsOptional()
+  @IsInt()
+  totalMinutes?: number;
+  
+  @IsOptional()
+  @IsString()
+  comments?: string;
+
   @IsArray()
   @IsOptional()
   @ValidateNested({ each: true })

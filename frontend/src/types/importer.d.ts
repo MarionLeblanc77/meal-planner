@@ -20,12 +20,19 @@ export interface RecipeDraft {
   instructions: string
   basePortions?: number
   status: number
+  ovenTemperatureCelsius?: number
+  ovenMode?: string
+  cookMinutes?: number
+  totalMinutes?: number
+  comments?: string
   ingredients: DraftIngredient[]
   /** Machine translation — must be checked by the user. */
   translation?: {
     language: string
     name: string
     instructions: string
+    ovenMode?: string
+    comments?: string
     machineTranslated: true
   }
 }

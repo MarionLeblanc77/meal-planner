@@ -37,6 +37,7 @@ export class TranslationService {
     const payload = {
       name: recipe.name,
       summary: recipe.summary,
+      ovenMode: recipe.ovenMode,
       ingredients: recipe.ingredients.map(({ name, quantity, note, group }) => ({
         name,
         quantity,
@@ -45,6 +46,7 @@ export class TranslationService {
       })),
       steps: recipe.steps.map(({ text }) => ({ text })),
       tips: recipe.tips,
+      comments: recipe.comments,
     };
 
     try {

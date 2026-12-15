@@ -47,11 +47,14 @@ export const ExtractedRecipeSchema = z.object({
   prepMinutes: z.number().int().nonnegative().optional(),
   cookMinutes: z.number().int().nonnegative().optional(),
   totalMinutes: z.number().int().nonnegative().optional(),
+  ovenTemperatureCelsius: z.number().int().optional(),
+  ovenMode: z.string().optional().describe('e.g. "convection", "grill", "fan"'),
   ingredients: z.array(ImportedIngredientSchema),
   steps: z.array(ImportedStepSchema),
   tips: z
     .array(z.string())
-    .describe('Cooking tips, personal notes, serving/pairing advice — compacted if long'),
+    .describe('Cooking tips, serving/pairing advice, from the recipe — compacted if long'),
+  comments: z.string().optional().describe('User comments, reviews, or notes from the source — compacted if long'),
 });
 
 /** What the model returns for one source (a page can hold several recipes). */
@@ -74,6 +77,7 @@ export interface ImportSource {
 export const RecipeTranslationSchema = z.object({
   name: z.string().min(1),
   summary: z.string().optional(),
+  ovenMode: z.string().optional(),
   ingredients: z.array(
     z.object({
       name: z.string().min(1),
@@ -84,6 +88,7 @@ export const RecipeTranslationSchema = z.object({
   ),
   steps: z.array(z.object({ text: z.string().min(1) })),
   tips: z.array(z.string()),
+  comments: z.string().optional(),
 });
 
 export type RecipeTranslation = z.infer<typeof RecipeTranslationSchema> & {

@@ -23,12 +23,19 @@ export interface RecipeDraft {
   instructions: string;
   basePortions?: number;
   status: RecipeStatus;
+  ovenTemperatureCelsius?: number;
+  ovenMode?: string;
+  cookMinutes?: number;
+  totalMinutes?: number;
+  comments?: string;
   ingredients: DraftIngredient[];
   /** Machine translation of name + instructions — flagged for user validation. */
   translation?: {
     language: string;
     name: string;
     instructions: string;
+    ovenMode?: string;
+    comments?: string;
     machineTranslated: true;
   };
 }
@@ -36,9 +43,11 @@ export interface RecipeDraft {
 /** The text parts of a recipe, in any language. */
 interface RecipeText {
   language: string;
+  ovenMode?: string;
   ingredients: { name: string; quantity?: string; note?: string; group?: string }[];
   steps: { text: string; ovenTempC?: number; waitMinutes?: number }[];
   tips: string[];
+  comments?: string;
 }
 
 const LABELS = {
@@ -162,10 +171,17 @@ export function toRecipeDraft(
     instructions: flattenInstructions(recipe),
     basePortions: recipe.basePortions,
     status: RecipeStatus.Totry,
+    ovenTemperatureCelsius: recipe.ovenTemperatureCelsius,
+    ovenMode: recipe.ovenMode,
+    cookMinutes: recipe.cookMinutes,
+    totalMinutes: recipe.totalMinutes,
+    comments: recipe.comments,
     ingredients,
     translation: t && {
       language: t.language,
       name: t.name,
+      ovenMode: t.ovenMode,
+      comments: t.comments,
       instructions: flattenInstructions({
         language: t.language,
         ingredients: t.ingredients,
