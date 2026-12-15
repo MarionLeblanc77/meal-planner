@@ -38,7 +38,11 @@ function CustomSearch<T extends Searchable>({ searchItem, setSearchItem, isLoadi
             e.preventDefault()
             if (searchItem.trim() !== '' && addOption) {
               onCreateItem?.({searchItemID: undefined, searchItem})
-              setSearchItem('')
+              if(hasOnePossibleSelection) {
+                setIsActive(false)}
+              else{
+                setSearchItem('')
+              }
             }
           }
         }}
@@ -51,7 +55,11 @@ function CustomSearch<T extends Searchable>({ searchItem, setSearchItem, isLoadi
           onMouseDown={event => event.preventDefault()}
           onClick={() => {
             onCreateItem?.({searchItemID: undefined, searchItem})
-            setSearchItem('')
+            if(hasOnePossibleSelection) {
+              setIsActive(false)}
+            else{
+              setSearchItem('')
+            }
           }}
         >
           +

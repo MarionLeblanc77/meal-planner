@@ -134,8 +134,10 @@ function RecipeForm() {
               error={errorSourcesSearch} 
               searchResult={sourceList} 
               emptySearchMsg="No source found"
+              onCreateItem={({searchItem}) => setOriginalSource(searchItem)}
               onSelectItem={({searchItem}) => setOriginalSource(searchItem)}
               inputProps={{ name: "source", id: "source" }}
+              addOption={true}
               resultsOnTop={true}
               hasOnePossibleSelection={true}
              />
