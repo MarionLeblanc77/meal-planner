@@ -1,6 +1,6 @@
 import {useState } from 'react'
-import type { Searchable } from '../../types/search'
-import './Search.css'
+import type { Searchable } from '../../../types/search'
+import './CustomSearch.css'
 
 interface SearchComponentProps<Searchable> {
   searchItem: string;
@@ -20,8 +20,7 @@ interface SearchComponentProps<Searchable> {
   style?: string;
 }
 
-function CustomSearch<T extends Searchable>({ 
-  searchItem, setSearchItem, isLoading, isError, error, searchResult = [], emptySearchMsg = 'No items found', onCreateItem = undefined, onSelectItem = undefined, inputProps = {}, addOption = false, isAlwaysVisible = false, resultsOnTop = false, hasOnePossibleSelection = false, style }: SearchComponentProps<T>) {
+function CustomSearch<T extends Searchable>({ searchItem, setSearchItem, isLoading, isError, error, searchResult = [], emptySearchMsg = 'No items found', onCreateItem = undefined, onSelectItem = undefined, inputProps = {}, addOption = false, isAlwaysVisible = false, resultsOnTop = false, hasOnePossibleSelection = false, style }: SearchComponentProps<T>) {
   const [isActive, setIsActive] = useState<boolean>(false)
 
   return (
@@ -70,7 +69,6 @@ function CustomSearch<T extends Searchable>({
                     type="button"   
                     onMouseDown={event => event.preventDefault()}
                     onClick={() => {
-
                       onSelectItem?.({searchItemID: item.id, searchItem: item.name})
                       if (hasOnePossibleSelection) {
                         setSearchItem(item.name)
@@ -78,6 +76,7 @@ function CustomSearch<T extends Searchable>({
                       } else {
                         setSearchItem('')
                       }
+
                     }}
                   >
                     {item.name}
