@@ -17,3 +17,38 @@
   padding: 0;
   list-style-type: none;
 }
+
+.switch {
+   display: flex;
+   flex-direction: row;
+   align-items: center;
+   gap: 0.5rem;
+}
+
+.naked_button{
+  border: none;
+  background-color: transparent;
+}
+
+.onHover{
+  display: none;
+}
+
+.list_line{
+  vertical-align: baseline;
+}
+
+.list_line_name,
+.list_line_name_edit_field {
+  display: flex;
+  align-items: center;
+}
+
+.list_line_name {
+  justify-content: flex-end;
+  margin-right: 1.5rem;
+}
+
+.button_ongoing{
+  display: none;
+}
