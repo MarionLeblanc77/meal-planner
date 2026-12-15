@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useSearchIngredients } from "../../../hooks/useIngredients";
-import { useCreateOrEditRecipe, useRecipe } from "../../../hooks/useRecipes";
+import { useCreateOrEditRecipe, useRecipe, useSearchSources } from "../../../hooks/useRecipes";
 import { useCategories, useCreateOrEditCategory } from "../../../hooks/useCategories";
 import type { Recipe } from "../../../types/recipe";
 import type { IngredientInput } from "../../../types/ingredient";
@@ -68,6 +68,11 @@ function RecipeForm() {
     setNewCategory('')
   }
 
+  const [originalSource, setOriginalSource] = useState<Recipe['originalSource']>(recipe?.originalSource || importState?.imported.source.url || '')
+  const [searchedSource, setSearchedSource] = useState<string>(recipe?.originalSource || importState?.imported.source.url || '')
+  const { data : sourcesData, isLoading: isLoadingSourcesSearch, isError: isErrorSourcesSearch, error: errorSourcesSearch } = useSearchSources(searchedSource.trim().toLowerCase());
+  const sourceList = sourcesData ?? []
+
   if (isLoading) return <div className="spinner">Loading...</div>
   if (isError) return <div className="error">Error : {error.message}</div>
 
@@ -79,6 +84,7 @@ function RecipeForm() {
       instructions: formData.get('instructions') as Recipe['instructions'],
       basePortions: formData.get('basePortions') ? parseInt(formData.get('basePortions') as string) : 0 as Recipe['basePortions'],
       status: formData.get('status') as Recipe['status'],
+      originalSource: originalSource,
       ingredients: ingredients,
       categories: categories
     })
@@ -116,6 +122,25 @@ function RecipeForm() {
         <div>
           <label>Name of the recipe:
             <input type="text" name="name" id="name" key={`name-${useTranslation}`} defaultValue={recipe?.name || draftText?.name || ''} required />
+          </label>
+        </div>
+        <div>
+          <label>Source of the recipe:
+            <CustomSearch 
+              searchItem={searchedSource} 
+              setSearchItem={setSearchedSource} 
+              isLoading={isLoadingSourcesSearch} 
+              isError={isErrorSourcesSearch} 
+              error={errorSourcesSearch} 
+              searchResult={sourceList} 
+              emptySearchMsg="No source found"
+              onCreateItem={({searchItem}) => setOriginalSource(searchItem)}
+              onSelectItem={({searchItem}) => setOriginalSource(searchItem)}
+              inputProps={{ name: "source", id: "source" }}
+              addOption={true}
+              resultsOnTop={true}
+              hasOnePossibleSelection={true}
+             />
           </label>
         </div>
         <div>

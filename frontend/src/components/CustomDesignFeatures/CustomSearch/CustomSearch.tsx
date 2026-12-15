@@ -11,16 +11,16 @@ interface SearchComponentProps<Searchable> {
   searchResult: Searchable[];
   emptySearchMsg: string;
   onCreateItem?: ({searchItemID, searchItem}: {searchItemID: number | undefined, searchItem: string}) => void | undefined | Promise<void>;
-  onSelectItem?: ({searchItemID, searchItem}: {searchItemID: number, searchItem: string}) => void | undefined | Promise<void>;
+  onSelectItem?: ({searchItemID, searchItem}: {searchItemID: number | undefined, searchItem: string}) => void | undefined | Promise<void>;
   inputProps?: React.InputHTMLAttributes<HTMLInputElement>;
   addOption?: boolean;
   isAlwaysVisible?: boolean;
   resultsOnTop?: boolean;
+  hasOnePossibleSelection?: boolean;
   style?: string;
 }
 
-function CustomSearch<T extends Searchable>({ 
-  searchItem, setSearchItem, isLoading, isError, error, searchResult = [], emptySearchMsg = 'No items found', onCreateItem = undefined, onSelectItem = undefined, inputProps = {}, addOption = false, isAlwaysVisible = false, resultsOnTop = false, style }: SearchComponentProps<T>) {
+function CustomSearch<T extends Searchable>({ searchItem, setSearchItem, isLoading, isError, error, searchResult = [], emptySearchMsg = 'No items found', onCreateItem = undefined, onSelectItem = undefined, inputProps = {}, addOption = false, isAlwaysVisible = false, resultsOnTop = false, hasOnePossibleSelection = false, style }: SearchComponentProps<T>) {
   const [isActive, setIsActive] = useState<boolean>(false)
 
   return (
@@ -38,7 +38,11 @@ function CustomSearch<T extends Searchable>({
             e.preventDefault()
             if (searchItem.trim() !== '' && addOption) {
               onCreateItem?.({searchItemID: undefined, searchItem})
-              setSearchItem('')
+              if(hasOnePossibleSelection) {
+                setIsActive(false)}
+              else{
+                setSearchItem('')
+              }
             }
           }
         }}
@@ -51,7 +55,11 @@ function CustomSearch<T extends Searchable>({
           onMouseDown={event => event.preventDefault()}
           onClick={() => {
             onCreateItem?.({searchItemID: undefined, searchItem})
-            setSearchItem('')
+            if(hasOnePossibleSelection) {
+              setIsActive(false)}
+            else{
+              setSearchItem('')
+            }
           }}
         >
           +
@@ -63,14 +71,20 @@ function CustomSearch<T extends Searchable>({
           : (isAlwaysVisible || isActive) && (
             <ul className={`search_results ${style === 'select' ? 'search_results_select' : '' }`}>
               {searchResult.map(item =>
-                <li key={item.id}>
+                <li key={item.id || item.name}>
                   <button
                     className={`search_results_item ${style === 'select' ? 'search_results_item_select' : '' }`}
                     type="button"   
                     onMouseDown={event => event.preventDefault()}
                     onClick={() => {
                       onSelectItem?.({searchItemID: item.id, searchItem: item.name})
-                      setSearchItem('')
+                      if (hasOnePossibleSelection) {
+                        setSearchItem(item.name)
+                        setIsActive(false)
+                      } else {
+                        setSearchItem('')
+                      }
+
                     }}
                   >
                     {item.name}

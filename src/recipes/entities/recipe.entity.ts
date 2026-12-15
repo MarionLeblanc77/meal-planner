@@ -27,6 +27,9 @@ export class Recipe {
   @Column("int")
   status: number;
 
+  @Column("varchar", { length: 255, nullable: true })
+  originalSource?: string;
+
   @CreateDateColumn()
   createdAt: Date;
 

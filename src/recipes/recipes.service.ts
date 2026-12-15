@@ -122,4 +122,26 @@ export class RecipesService {
   async remove(id: number): Promise<void> {
     await this.recipeRepository.delete(id);
   }
+
+  async searchSources(searchInput: string): Promise<{ name: string }[]> {
+    const query = this.recipeRepository
+      .createQueryBuilder('recipe')
+      .select('recipe.originalSource', 'name')
+      .where('recipe.originalSource like :name')
+      .groupBy('recipe.originalSource')
+      .setParameter('name', `%${searchInput}%`);
+    return await query.getRawMany();
+  }
+
+  async findTop10Sources(): Promise<{ name: string }[]> {
+    const query = this.recipeRepository
+      .createQueryBuilder('recipe')
+      .select('recipe.originalSource', 'name')
+      .addSelect('COUNT(recipe.id)', 'sourceCount')
+      .where('recipe.originalSource IS NOT NULL')
+      .groupBy('recipe.originalSource')
+      .orderBy('sourceCount', 'DESC')
+      .limit(10)
+    return await query.getRawMany();
+  }
 }

@@ -101,3 +101,22 @@ export function useDeleteIngredientFromRecipe() {
     },
   })
 }
+
+async function searchSources(searchInput: string): Promise<{name: string}[]> {
+  const result = await axiosInstance.post("http://[::1]:3000/recipes/sources/search", { name: searchInput});
+  return result.data;
+}
+
+async function fetchTop10Sources(): Promise<{name: string}[]> {
+  const result = await axiosInstance.post("http://[::1]:3000/recipes/sources/search/top10");
+  return result.data;
+}
+
+export function useSearchSources(searchInput: string | undefined) {
+  return useQuery({
+    queryKey: ['search', 'sources', searchInput],
+    queryFn: searchInput === undefined || searchInput === '' ? () => fetchTop10Sources() : () => searchSources(searchInput),
+    staleTime: 1000 * 60 * 2,
+    select: (data) => data
+  })
+}

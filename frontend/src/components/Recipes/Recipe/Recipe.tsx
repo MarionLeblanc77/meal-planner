@@ -2,6 +2,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useDeleteRecipe, useRecipe } from "../../../hooks/useRecipes";
 import recipeStatusLabels from "../../../types/recipe-status";
 import CustomChip from "../../CustomDesignFeatures/CustomChips/CustomChip";
+import "./Recipe.css";
 
 function Recipe() {
   const { recipeId } = useParams();
@@ -25,6 +26,7 @@ function Recipe() {
                 deleteRecipe.mutate(recipe.id)
                 navigate('/');
               }} >X</button>
+              {recipe.originalSource && <p> From: <span className="recipe_original_source">{recipe.originalSource}</span></p>}
               <p> Base Portions: {recipe.basePortions}</p>
               <p> Status: {recipeStatusLabels[recipe.status]}</p>
               <h3>Ingredients:</h3>
