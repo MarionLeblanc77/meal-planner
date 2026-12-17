@@ -90,6 +90,7 @@ function RecipeForm() {
       cookMinutes: formData.get('cookMinutes') ? parseInt(formData.get('cookMinutes') as string) : undefined as Recipe['cookMinutes'],
       totalMinutes: formData.get('totalMinutes') ? parseInt(formData.get('totalMinutes') as string) : undefined as Recipe['totalMinutes'],
       comments: formData.get('comments') as Recipe['comments'],
+      importedIngredients: formData.get('importedIngredients') as Recipe['importedIngredients'],
       ingredients: ingredients,
       categories: categories
     })
@@ -213,6 +214,9 @@ function RecipeForm() {
                 </li>
               ))}
             </ul>
+          </label>
+          <label>Hidden ingredient list from importer:
+            <input type="hidden" name="importedIngredients" value={recipe?.importedIngredients || draft?.importedIngredients || ""} />
           </label>
         </div>
         <div>

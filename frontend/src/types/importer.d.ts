@@ -26,6 +26,7 @@ export interface RecipeDraft {
   totalMinutes?: number
   comments?: string
   ingredients: DraftIngredient[]
+  importedIngredients?: string
   /** Machine translation — must be checked by the user. */
   translation?: {
     language: string

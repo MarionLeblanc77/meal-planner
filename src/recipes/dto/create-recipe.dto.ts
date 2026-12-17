@@ -30,7 +30,7 @@ export class CreateRecipeDto {
 
   @IsOptional()
   @IsString()
-  @Length(1, 255)
+  @Length(0, 255)
   originalSource?: string;
 
   @Type(() => Number)
@@ -55,6 +55,10 @@ export class CreateRecipeDto {
   @IsOptional()
   @IsString()
   comments?: string;
+  
+  @IsOptional()
+  @IsString()
+  importedIngredients?: string;
 
   @IsArray()
   @IsOptional()

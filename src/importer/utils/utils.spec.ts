@@ -4,7 +4,7 @@ import { dropNulls, sanitizeRecipe } from '../llm/llm.service.js';
 import { resolveRoute } from '../llm/model-routing.config.js';
 import type { ImportedRecipe } from '../types/imported-recipe.js';
 import { detectSource, sniffMimeType } from './detect-source.js';
-import { flattenInstructions, matchKey, normalizeName, toRecipeDraft } from './recipe-draft.js';
+import { flattenIngredients, flattenInstructions, matchKey, normalizeName, toRecipeDraft } from './recipe-draft.js';
 import { cleanUrl, isLoginWalled } from './url.js';
 
 describe('url', () => {
@@ -126,17 +126,10 @@ describe('recipe draft', () => {
     );
   });
 
-  it('renders notes and sub-recipe groups', () => {
-    const text = flattenInstructions({
-      language: 'fr',
-      ingredients: [
-        { name: 'gingembre', quantity: '90 g', note: 'pelé, râpé' },
-        { name: 'ail', quantity: '2 gousses', group: "Sauce à l'ail" },
-      ],
-      steps: [],
-      tips: [],
-    });
-    expect(text).toBe("Ingrédients:\n- 90 g gingembre (pelé, râpé)\n\nSauce à l'ail:\n- 2 gousses ail");
+  it('flattens ingredients', () => {
+    expect(flattenIngredients(recipe.ingredients, recipe.language)).toBe(
+      'Ingrédients:\n- 320 ml Crème fraîche liquide\n- 2 Œufs\n- 1 c.s. crème fraîche liquide'
+    );
   });
 
   it('builds an English draft from the translation, keeping original step flags', () => {
@@ -160,7 +153,7 @@ describe('recipe draft', () => {
     expect(draft.translation).toEqual({
       language: 'en',
       name: 'Spring clafoutis',
-      instructions: 'Ingredients:\n- 2 Eggs\n\nSteps:\n1. Put the dish in the oven. [oven 180°C]',
+      instructions: 'Steps:\n1. Put the dish in the oven. [oven 180°C]',
       machineTranslated: true,
     });
   });

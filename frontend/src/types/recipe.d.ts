@@ -12,6 +12,7 @@ export interface Recipe {
   cookMinutes?: number
   totalMinutes?: number
   comments?: string
+  importedIngredients?: string
   ingredients: Ingredient[]
   categories: Category[]
 }
@@ -27,6 +28,7 @@ export type RecipeInput = {
   cookMinutes?: Recipe['cookMinutes']
   totalMinutes?: Recipe['totalMinutes']
   comments?: Recipe['comments']
+  importedIngredients?: Recipe['importedIngredients']
   ingredients?: Recipe['ingredients']
   ingredientIds?: number[]
   hasAllIngredients?: boolean

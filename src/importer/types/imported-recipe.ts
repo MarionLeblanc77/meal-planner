@@ -50,6 +50,7 @@ export const ExtractedRecipeSchema = z.object({
   ovenTemperatureCelsius: z.number().int().optional(),
   ovenMode: z.string().optional().describe('e.g. "convection", "grill", "fan"'),
   ingredients: z.array(ImportedIngredientSchema),
+  importedIngredients: z.string().optional().describe('The ingredient list with quantities, for keeping the text of the original recipe'),
   steps: z.array(ImportedStepSchema),
   tips: z
     .array(z.string())

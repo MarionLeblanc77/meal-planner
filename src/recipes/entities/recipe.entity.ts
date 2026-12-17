@@ -44,6 +44,9 @@ export class Recipe {
   
   @Column("text", { nullable: true })
   comments?: string;
+  
+  @Column("text", { nullable: true })
+  importedIngredients?: string;
 
   @CreateDateColumn()
   createdAt: Date;
