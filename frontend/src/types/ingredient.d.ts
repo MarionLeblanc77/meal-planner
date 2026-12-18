@@ -9,3 +9,9 @@ export type IngredientInput = {
   name?: Ingredient['name']
   onSeason?: Ingredient['onSeason']
 }
+
+export interface ImportedOrNormalIngredientsListItem {
+  ingredient: Recipe['ingredients'][number] | RecipeDraft['ingredients'][number]
+  quantity: number
+  unit: string
+}

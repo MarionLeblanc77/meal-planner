@@ -5,7 +5,8 @@ import { useCreateOrEditRecipe, useRecipe, useSearchSources } from "../../../hoo
 import { useCategories, useCreateOrEditCategory } from "../../../hooks/useCategories";
 import type { Recipe } from "../../../types/recipe";
 import type { Category } from "../../../types/category";
-import type { ImportReviewState, ImportedOrNormalIngredientsListItem } from "../../../types/importer";
+import type { ImportReviewState } from "../../../types/importer"; 
+import type { ImportedOrNormalIngredientsListItem } from "../../../types/ingredient";
 import CustomSearch from "../../CustomDesignFeatures/CustomSearch/CustomSearch";
 import CustomOnOffChip from "../../CustomDesignFeatures/CustomChips/CustomOnOffChip";
 import "../RecipeAdd/RecipeImport/RecipeImport.css";

@@ -157,9 +157,13 @@ export function sanitizeRecipe(recipe: ExtractedRecipe): ExtractedRecipe {
       recipe.totalMinutes ??
       (prepMinutes !== undefined && cookMinutes !== undefined ? prepMinutes + cookMinutes : undefined),
     ingredients: recipe.ingredients.map((i) => ({
-      ...i,
-      note: i.note?.trim() || undefined,
-      group: i.group?.trim() || undefined,
+      ingredient: {
+        name: i.ingredient.name.trim(),
+        note: i.ingredient.note?.trim() || undefined,
+        group: i.ingredient.group?.trim() || undefined,
+      },
+      quantity: i.quantity,
+      unit: i.unit,
     })),
     steps: recipe.steps.map((s) => ({
       text: s.text,

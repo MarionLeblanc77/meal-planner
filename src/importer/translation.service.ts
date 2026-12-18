@@ -38,11 +38,14 @@ export class TranslationService {
       name: recipe.name,
       summary: recipe.summary,
       ovenMode: recipe.ovenMode,
-      ingredients: recipe.ingredients.map(({ name, quantity, note, group }) => ({
-        name,
+      ingredients: recipe.ingredients.map(({ ingredient : {name, note, group }, quantity, unit }) => ({
+        ingredient: {
+          name,
+          note,
+          group
+        },
         quantity,
-        note,
-        group,
+        unit,
       })),
       steps: recipe.steps.map(({ text }) => ({ text })),
       tips: recipe.tips,

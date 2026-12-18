@@ -3,15 +3,18 @@ import type { ImportedRecipe, IngredientMatch } from '../types/imported-recipe.j
 
 export interface DraftIngredient {
   /** Set when the name matched an existing ingredient — avoids creating duplicates. */
-  id?: number;
+  recipeToIngredientId?: number;
   /** English name (or the matched DB ingredient's name) — this is what gets saved. */
-  name: string;
-  /** The name as written in the source, when it differs from `name`. */
-  originalName?: string;
-  quantity?: string;
-  note?: string;
-  group?: string;
-  isNew: boolean;
+  ingredient: {
+    name: string;
+    /** The name as written in the source, when it differs from `name`. */
+    originalName?: string;
+    note?: string;
+    group?: string;
+    isNew: boolean;
+  };
+  quantity?: number;
+  unit?: string;
 }
 
 /**
@@ -93,15 +96,15 @@ export function flattenIngredients(ingredients: ImportedRecipe['ingredients'], l
   const l = language.startsWith('fr') ? LABELS.fr : LABELS.en;
   const sections: string[] = [];
 
-  const hasDetail = ingredients.some((i) => i.quantity || i.note || i.group);
+  const hasDetail = ingredients.some((i) => i.quantity || i.ingredient.note || i.ingredient.group);
   if (hasDetail) {
     const line = (i: ImportedRecipe['ingredients'][number]) =>
-      `- ${i.quantity ? `${i.quantity} ` : ''}${i.name}${i.note ? ` (${i.note})` : ''}`;
-    const main = ingredients.filter((i) => !i.group);
-    const groups = [...new Set(ingredients.map((i) => i.group).filter(Boolean))] as string[];
+      `- ${i.quantity ? `${i.quantity} ` : ''}${i.ingredient.name}${i.ingredient.note ? ` (${i.ingredient.note})` : ''}`;
+    const main = ingredients.filter((i) => !i.ingredient.group);
+    const groups = [...new Set(ingredients.map((i) => i.ingredient.group).filter(Boolean))] as string[];
     const parts = [`${l.ingredients}:\n${main.map(line).join('\n')}`];
     for (const g of groups) {
-      parts.push(`${g}:\n${ingredients.filter((i) => i.group === g).map(line).join('\n')}`);
+      parts.push(`${g}:\n${ingredients.filter((i) => i.ingredient.group === g).map(line).join('\n')}`);
     }
     sections.push(parts.join('\n\n'));
   }
@@ -151,11 +154,11 @@ export function toRecipeDraft(
     // Quantity / note in English too when the recipe was translated.
     const en = recipe.translation?.ingredients[i];
     const m = matches?.[i];
-    const name = (m?.name ?? en?.name ?? ing.name).trim();
+    const name = (m?.name ?? en?.ingredient.name ?? ing.ingredient.name).trim();
     const match =
       (m?.existingId !== undefined ? byId.get(m.existingId) : undefined) ??
       byKey.get(matchKey(name)) ??
-      byKey.get(matchKey(ing.name));
+      byKey.get(matchKey(ing.ingredient.name));
 
     // A recipe links each ingredient once (e.g. garlic in both the dish and its sauce);
     // the per-use quantities are kept in the instructions text.
@@ -166,12 +169,15 @@ export function toRecipeDraft(
     const savedName = match?.name ?? name;
     ingredients.push({
       ...(match && { id: match.id }),
-      name: savedName,
-      ...(normalizeName(ing.name) !== normalizeName(savedName) && { originalName: ing.name }),
+      ingredient: {
+        name: savedName,
+        ...(normalizeName(ing.ingredient.name) !== normalizeName(savedName) && { originalName: ing.ingredient.name }),
+        note: en?.ingredient.note ?? ing.ingredient.note,
+        group: en?.ingredient.group ?? ing.ingredient.group,
+        isNew: !match,
+      },
       quantity: en?.quantity ?? ing.quantity,
-      note: en?.note ?? ing.note,
-      group: en?.group ?? ing.group,
-      isNew: !match,
+      unit: en?.unit ?? ing.unit,
     });
   });
 

@@ -110,7 +110,7 @@ export function jsonLdToImported(jsonLd: JsonLdRecipe, url: string): ImportedRec
     prepMinutes: jsonLd.prepMinutes,
     cookMinutes: jsonLd.cookMinutes,
     totalMinutes: jsonLd.totalMinutes,
-    ingredients: jsonLd.ingredients.map((line) => ({ name: line })),
+    ingredients: jsonLd.ingredients.map((line) => ({ ingredient: { name: line } })),
     steps: jsonLd.steps.map((text) => ({ text })),
     tips: [],
     comments: jsonLd.comments,

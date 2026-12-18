@@ -86,14 +86,14 @@ function score(got: ExtractedRecipe[], expected: Expected) {
       got.find((g) => normalizeName(g.name) === normalizeName(exp.name)) ??
       got[expected.recipes.indexOf(exp)];
     const gotIngs = new Map(
-      (match?.ingredients ?? []).map((i) => [normalizeName(i.name), i.quantity ?? '']),
+      (match?.ingredients ?? []).map((i) => [normalizeName(i.ingredient.name), i.quantity ?? '']),
     );
     for (const ing of exp.ingredients) {
       ingExpected++;
-      const q = gotIngs.get(normalizeName(ing.name));
-      if (q === undefined) continue;
+      const key = normalizeName(ing.ingredient.name);
+      if (!gotIngs.has(key)) continue;
       ingFound++;
-      if (normalizeName(q) === normalizeName(ing.quantity ?? '')) qtyCorrect++;
+      if (gotIngs.get(key) === ing.quantity) qtyCorrect++;
     }
   }
   return {

@@ -70,9 +70,3 @@ export interface ImportReviewState {
   /** Where to go after saving (back to the import list when a page had several recipes). */
   returnTo: string
 }
-
-export interface ImportedOrNormalIngredientsListItem {
-  ingredient: Recipe['ingredients'][number]['ingredient'] |RecipeDraft['ingredients'][number]['ingredient']
-  quantity: number
-  unit: string
-}

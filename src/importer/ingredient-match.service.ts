@@ -27,8 +27,8 @@ export class IngredientMatchService {
     const payload = {
       ingredients: recipe.ingredients.map((ing, index) => ({
         index,
-        name: ing.name,
-        english: recipe.translation?.ingredients[index]?.name,
+        name: ing.ingredient.name,
+        english: recipe.translation?.ingredients[index]?.ingredient.name,
       })),
       existing: existing.map(({ id, name }) => ({ id, name })),
     };
@@ -46,7 +46,7 @@ export class IngredientMatchService {
       const matches = recipe.ingredients.map((ing, i): IngredientMatch => {
         const m = byIndex.get(i);
         // A missing entry keeps the best name we have; an invented id is dropped.
-        if (!m) return { name: recipe.translation?.ingredients[i]?.name ?? ing.name };
+        if (!m) return { name: recipe.translation?.ingredients[i]?.ingredient.name ?? ing.ingredient.name };
         return {
           name: m.name.trim(),
           existingId: m.existingId !== undefined && validIds.has(m.existingId) ? m.existingId : undefined,

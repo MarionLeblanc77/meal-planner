@@ -8,22 +8,28 @@ export const SourceTypeSchema = z.enum(['website', 'image', 'pdf']);
 export type SourceType = z.infer<typeof SourceTypeSchema>;
 
 export const ImportedIngredientSchema = z.object({
-  name: z
-    .string()
-    .min(1)
-    .describe('Bare ingredient name only, no preparation or quantity, e.g. "gingembre"'),
+  ingredient: z.object({
+    name: z
+      .string()
+      .min(1)
+      .describe('Bare ingredient name only, no preparation or quantity, e.g. "gingembre"'),
+    note: z
+      .string()
+      .optional()
+      .describe('Preparation / alternatives, e.g. "pelé, râpé grossièrement"'),
+    group: z
+      .string()
+      .optional()
+      .describe('Sub-recipe this ingredient belongs to, e.g. "Sauce à l\'ail". Omit for the main recipe'),
+  }),
   quantity: z
+    .number()
+    .optional()
+    .describe('Amount as written e.g. "200", "2", "1/2"'),
+  unit: z
     .string()
     .optional()
-    .describe('Amount + unit as written, e.g. "200 g", "2 c.à.s", "1/2"'),
-  note: z
-    .string()
-    .optional()
-    .describe('Preparation / alternatives, e.g. "pelé, râpé grossièrement"'),
-  group: z
-    .string()
-    .optional()
-    .describe('Sub-recipe this ingredient belongs to, e.g. "Sauce à l\'ail". Omit for the main recipe'),
+    .describe('Unit as written, e.g. "g", "c.à.s". "unit" si pas précisé e.g. "1 oeuf"'),
 });
 
 export const ImportedStepSchema = z.object({
@@ -81,10 +87,13 @@ export const RecipeTranslationSchema = z.object({
   ovenMode: z.string().optional(),
   ingredients: z.array(
     z.object({
-      name: z.string().min(1),
-      quantity: z.string().optional().describe('Translate unit words only, keep numbers'),
-      note: z.string().optional(),
-      group: z.string().optional(),
+      ingredient: z.object({
+        name: z.string().min(1),
+        note: z.string().optional(),
+        group: z.string().optional(),
+      }),      
+      quantity: z.number().optional().describe('Translate quantity numbers only, e.g. "1/2" → "0.5"'),
+      unit: z.string().optional().describe('Translate unit words only, e.g. "c.à.s" → "tbsp"'),
     }),
   ),
   steps: z.array(z.object({ text: z.string().min(1) })),
