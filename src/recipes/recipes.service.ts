@@ -167,7 +167,9 @@ export class RecipesService {
   async findOne(id: number): Promise<Recipe | null> {
     return await this.recipeRepository.findOne({
       where: { id },
-      relations: { ingredients: true, categories: true },
+      relations: { 
+        ingredients: { ingredient: true }, 
+        categories: true },
     });
   }
 

@@ -16,7 +16,7 @@ export interface Recipe {
   comments?: string
   importedIngredients?: string
   ingredients: {
-    ingredientInfo: Ingredient
+    ingredient: Ingredient
     quantity: number
     unit: string
   }[]

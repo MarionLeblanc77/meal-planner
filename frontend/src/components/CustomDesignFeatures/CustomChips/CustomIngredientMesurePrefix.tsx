@@ -7,9 +7,7 @@ interface CustomIngredientMesurePrefixProps {
 
 function CustomIngredientMesurePrefix({ quantity, unit }: CustomIngredientMesurePrefixProps) {
   return (
-    <input>
-     {quantity} {unit}
-    </input>
+    <input value={` ${quantity} ${unit}`} />
   )
 }
 

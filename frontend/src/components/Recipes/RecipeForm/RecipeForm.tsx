@@ -32,7 +32,7 @@ function RecipeForm() {
   const addIngredient = ({searchedIngredientID, searchedIngredient}: {searchedIngredientID: number | undefined, searchedIngredient: string}) => {
     if (searchedIngredient.trim() !== '') {
       const newIngredient: ImportedOrNormalIngredientsListItem = {
-        ingredientInfo: { id: searchedIngredientID, name: searchedIngredient.trim() },
+        ingredient: { id: searchedIngredientID, name: searchedIngredient.trim() },
         quantity: 0,
         unit: ''
       };
@@ -205,23 +205,24 @@ function RecipeForm() {
               {ingredients.map((ingredient, index) => (
                 <li key={index}>
                   <CustomDeletableChip
-                    object={ingredient.ingredientInfo}
-                    deleteAction={() => setIngredients(ingredients.filter((_, i) => i !== index))}
+                    object={ingredient.ingredient}
+                    deleteAction={() => {
+                      setIngredients(ingredients.filter((_, i) => i !== index))}}
                     hasIngredientMesurePrefix={true}
                     prefixQuantity={ingredient.quantity}
                     prefixUnit={ingredient.unit}
                     />
-                  {ingredient.ingredientInfo.isNew && <span className="ingredient-new" title="Will be created as a new ingredient">new</span>}
-                  {(ingredient.quantity || ingredient.ingredientInfo.originalName || ingredient.ingredientInfo.group) && (
+                  {ingredient.ingredient.isNew && <span className="ingredient-new" title="Will be created as a new ingredient">new</span>}
+                  {(ingredient.quantity || ingredient.ingredient.originalName || ingredient.ingredient.group) && (
                     <span className="ingredient-detail">
-                      {[ingredient.quantity, ingredient.ingredientInfo.originalName && `"${ingredient.ingredientInfo.originalName}"`, ingredient.ingredientInfo.group].filter(Boolean).join(" · ")}
+                      {[ingredient.quantity, ingredient.ingredient.originalName && `"${ingredient.ingredient.originalName}"`, ingredient.ingredient.group].filter(Boolean).join(" · ")}
                     </span>
                   )}
                 </li>
               ))}
             </ul>
           </label>
-          <label>Hidden ingredient list from importer:
+          <label className="hidden">Hidden ingredient list from importer:
             <input type="hidden" name="importedIngredients" value={recipe?.importedIngredients || draft?.importedIngredients || ""} />
           </label>
         </div>

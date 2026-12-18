@@ -25,7 +25,7 @@ export interface RecipeDraft {
   totalMinutes?: number
   comments?: string
   ingredients: {
-    ingredientInfo: DraftIngredient
+    ingredient: DraftIngredient
     quantity: number
     unit: string
   }[]
@@ -72,7 +72,7 @@ export interface ImportReviewState {
 }
 
 export interface ImportedOrNormalIngredientsListItem {
-  ingredientInfo: DraftIngredient | IngredientInput
-  quantity: numbers
+  ingredient: Recipe['ingredients'][number]['ingredient'] |RecipeDraft['ingredients'][number]['ingredient']
+  quantity: number
   unit: string
 }

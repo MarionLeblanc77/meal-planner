@@ -46,7 +46,7 @@ export function useIngredient(id: number | undefined) {
 }
 
 async function searchIngredients(searchInput: IngredientInput, ingredients: ImportedOrNormalIngredientsListItem[] | undefined): Promise<Ingredient[]> {
-  const result = await axiosInstance.post("http://[::1]:3000/ingredients/search", { name: searchInput.name, ingredients: ingredients?.map((ingredient) => ingredient.ingredientInfo.id) });
+  const result = await axiosInstance.post("http://[::1]:3000/ingredients/search", { name: searchInput.name, ingredients: ingredients?.map((ingredient) => ingredient.ingredient.id) });
   return result.data;
 }
 
