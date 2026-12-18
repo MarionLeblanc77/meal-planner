@@ -4,9 +4,8 @@ import { useSearchIngredients } from "../../../hooks/useIngredients";
 import { useCreateOrEditRecipe, useRecipe, useSearchSources } from "../../../hooks/useRecipes";
 import { useCategories, useCreateOrEditCategory } from "../../../hooks/useCategories";
 import type { Recipe } from "../../../types/recipe";
-import type { IngredientInput } from "../../../types/ingredient";
 import type { Category } from "../../../types/category";
-import type { ImportReviewState } from "../../../types/importer";
+import type { ImportReviewState, ImportedOrNormalIngredientsListItem } from "../../../types/importer";
 import CustomSearch from "../../CustomDesignFeatures/CustomSearch/CustomSearch";
 import CustomOnOffChip from "../../CustomDesignFeatures/CustomChips/CustomOnOffChip";
 import "../RecipeAdd/RecipeImport/RecipeImport.css";
@@ -25,14 +24,18 @@ function RecipeForm() {
   const createOrEditRecipe = useCreateOrEditRecipe(recipeId ? parseInt(recipeId) : undefined);
 
   // TODO!: factorize ingredients and categories search and add to a custom hook to avoid code duplication
-  const [ingredients, setIngredients] = useState<Recipe['ingredients']>(recipe?.ingredients ?? draft?.ingredients ?? []);
+  const [ingredients, setIngredients] = useState<ImportedOrNormalIngredientsListItem[]>(recipe?.ingredients ?? draft?.ingredients ?? []);
   const [searchedIngredient, setSearchedIngredient] = useState<string>('')
   const { data : ingredientsData, isLoading: isLoadingIngredientSearch, isError: isErrorIngredientSearch, error: errorIngredientSearch } = useSearchIngredients({ name: searchedIngredient.trim().toLowerCase() }, ingredients);
   const ingredientList = ingredientsData ?? []
 
   const addIngredient = ({searchedIngredientID, searchedIngredient}: {searchedIngredientID: number | undefined, searchedIngredient: string}) => {
     if (searchedIngredient.trim() !== '') {
-      const newIngredient: IngredientInput = { id: searchedIngredientID, name: searchedIngredient.trim() };
+      const newIngredient: ImportedOrNormalIngredientsListItem = {
+        ingredientInfo: { id: searchedIngredientID, name: searchedIngredient.trim() },
+        quantity: 0,
+        unit: ''
+      };
       setIngredients([...ingredients, newIngredient]);      
     }
   }
@@ -198,17 +201,20 @@ function RecipeForm() {
               addOption={true}
               resultsOnTop={true}
              />
-            <ul className="chip_list">
+            <ul className="vertical_chip_list">
               {ingredients.map((ingredient, index) => (
                 <li key={index}>
                   <CustomDeletableChip
-                    object={ingredient}
+                    object={ingredient.ingredientInfo}
                     deleteAction={() => setIngredients(ingredients.filter((_, i) => i !== index))}
+                    hasIngredientMesurePrefix={true}
+                    prefixQuantity={ingredient.quantity}
+                    prefixUnit={ingredient.unit}
                     />
-                  {ingredient.isNew && <span className="ingredient-new" title="Will be created as a new ingredient">new</span>}
-                  {(ingredient.quantity || ingredient.originalName || ingredient.group) && (
+                  {ingredient.ingredientInfo.isNew && <span className="ingredient-new" title="Will be created as a new ingredient">new</span>}
+                  {(ingredient.quantity || ingredient.ingredientInfo.originalName || ingredient.ingredientInfo.group) && (
                     <span className="ingredient-detail">
-                      {[ingredient.quantity, ingredient.originalName && `"${ingredient.originalName}"`, ingredient.group].filter(Boolean).join(" · ")}
+                      {[ingredient.quantity, ingredient.ingredientInfo.originalName && `"${ingredient.ingredientInfo.originalName}"`, ingredient.ingredientInfo.group].filter(Boolean).join(" · ")}
                     </span>
                   )}
                 </li>

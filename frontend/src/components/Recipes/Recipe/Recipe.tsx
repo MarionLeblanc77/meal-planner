@@ -15,6 +15,8 @@ function Recipe() {
   if (isLoading) return <div className="spinner">Loading...</div>
   if (isError) return <div className="error">Error : {error.message}</div>
 
+  console.log('recipe', recipe)
+
   return (
     <>
       {isFetching && <span className="refetch-indicator">Mise à jour...</span>}
@@ -34,7 +36,7 @@ function Recipe() {
               <p> Base Portions: {recipe.basePortions}</p>
               <p> Status: {recipeStatusLabels[recipe.status]}</p>
               <h3>Categories:</h3>
-              <ul className="chip_list">
+              <ul className="vertical_chip_list">
                 {recipe.categories.map((category) => (
                   <li key={category.id}>
                     <CustomChip
@@ -60,9 +62,9 @@ function Recipe() {
               <h3>Ingredients:</h3>
               <ul className="chip_list">
                 {recipe.ingredients.map((ingredient) => (
-                  <li key={ingredient.id}>
+                  <li key={ingredient.ingredientInfo.id}>
                     <CustomChip
-                      object={ingredient}
+                      object={ingredient.ingredientInfo}
                       />
                   </li>
                 ))}

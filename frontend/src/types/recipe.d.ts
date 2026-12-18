@@ -1,3 +1,5 @@
+import type { Category } from "./category"
+import type { Ingredient } from "./ingredient"
 import type { RecipeStatus } from "./recipe"
 
 export interface Recipe {
@@ -13,7 +15,11 @@ export interface Recipe {
   totalMinutes?: number
   comments?: string
   importedIngredients?: string
-  ingredients: Ingredient[]
+  ingredients: {
+    ingredientInfo: Ingredient
+    quantity: number
+    unit: string
+  }[]
   categories: Category[]
 }
 

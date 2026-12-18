@@ -9,7 +9,6 @@ export interface DraftIngredient {
   name: string
   /** As written in the source, when it differs from name. */
   originalName?: string
-  quantity?: string
   note?: string
   group?: string
   isNew: boolean
@@ -19,13 +18,17 @@ export interface RecipeDraft {
   name: string
   instructions: string
   basePortions?: number
-  status: number
+  status: RecipeStatus
   ovenTemperatureCelsius?: number
   ovenMode?: string
   cookMinutes?: number
   totalMinutes?: number
   comments?: string
-  ingredients: DraftIngredient[]
+  ingredients: {
+    ingredientInfo: DraftIngredient
+    quantity: number
+    unit: string
+  }[]
   importedIngredients?: string
   /** Machine translation — must be checked by the user. */
   translation?: {
@@ -66,4 +69,10 @@ export interface ImportReviewState {
   imported: ImportedRecipe
   /** Where to go after saving (back to the import list when a page had several recipes). */
   returnTo: string
+}
+
+export interface ImportedOrNormalIngredientsListItem {
+  ingredientInfo: DraftIngredient | IngredientInput
+  quantity: numbers
+  unit: string
 }

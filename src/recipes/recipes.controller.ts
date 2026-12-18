@@ -29,6 +29,7 @@ export class RecipesController {
   @Get(':id')
   async findOne(@Param('id') id: number) : Promise<Recipe> {
     const recipe = await this.recipesService.findOne(id);
+    console.log('recipe', recipe);
     if (!recipe) {
       throw new NotFoundException(`Recipe #${id} not found`);
     } else { 
