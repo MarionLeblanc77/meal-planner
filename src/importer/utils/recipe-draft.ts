@@ -23,12 +23,20 @@ export interface RecipeDraft {
   instructions: string;
   basePortions?: number;
   status: RecipeStatus;
+  ovenTemperatureCelsius?: number;
+  ovenMode?: string;
+  cookMinutes?: number;
+  totalMinutes?: number;
+  comments?: string;
+  importedIngredients?: string;
   ingredients: DraftIngredient[];
   /** Machine translation of name + instructions — flagged for user validation. */
   translation?: {
     language: string;
     name: string;
     instructions: string;
+    ovenMode?: string;
+    comments?: string;
     machineTranslated: true;
   };
 }
@@ -36,9 +44,10 @@ export interface RecipeDraft {
 /** The text parts of a recipe, in any language. */
 interface RecipeText {
   language: string;
-  ingredients: { name: string; quantity?: string; note?: string; group?: string }[];
+  ovenMode?: string;
   steps: { text: string; ovenTempC?: number; waitMinutes?: number }[];
   tips: string[];
+  comments?: string;
 }
 
 const LABELS = {
@@ -49,24 +58,10 @@ const LABELS = {
 /**
  * Until the schema has structured steps/tips (and quantities on the join table),
  * everything is flattened into the single `instructions` text column.
- * The ingredient list with quantities is included there so quantities are not lost on save.
  */
 export function flattenInstructions(recipe: RecipeText): string {
   const l = recipe.language.startsWith('fr') ? LABELS.fr : LABELS.en;
   const sections: string[] = [];
-
-  const hasDetail = recipe.ingredients.some((i) => i.quantity || i.note || i.group);
-  if (hasDetail) {
-    const line = (i: RecipeText['ingredients'][number]) =>
-      `- ${i.quantity ? `${i.quantity} ` : ''}${i.name}${i.note ? ` (${i.note})` : ''}`;
-    const main = recipe.ingredients.filter((i) => !i.group);
-    const groups = [...new Set(recipe.ingredients.map((i) => i.group).filter(Boolean))] as string[];
-    const parts = [`${l.ingredients}:\n${main.map(line).join('\n')}`];
-    for (const g of groups) {
-      parts.push(`${g}:\n${recipe.ingredients.filter((i) => i.group === g).map(line).join('\n')}`);
-    }
-    sections.push(parts.join('\n\n'));
-  }
 
   if (recipe.steps.length) {
     sections.push(
@@ -85,6 +80,30 @@ export function flattenInstructions(recipe: RecipeText): string {
 
   if (recipe.tips.length) {
     sections.push(`${l.tips}:\n` + recipe.tips.map((t) => `- ${t}`).join('\n'));
+  }
+
+  return sections.join('\n\n');
+}
+
+/**
+ * Extracts the ingredient list with quantities from a recipe, for display in the draft.
+ * The ingredient list with quantities is included there so quantities are not lost on save.
+ */
+export function flattenIngredients(ingredients: ImportedRecipe['ingredients'], language: string): string {
+  const l = language.startsWith('fr') ? LABELS.fr : LABELS.en;
+  const sections: string[] = [];
+
+  const hasDetail = ingredients.some((i) => i.quantity || i.note || i.group);
+  if (hasDetail) {
+    const line = (i: ImportedRecipe['ingredients'][number]) =>
+      `- ${i.quantity ? `${i.quantity} ` : ''}${i.name}${i.note ? ` (${i.note})` : ''}`;
+    const main = ingredients.filter((i) => !i.group);
+    const groups = [...new Set(ingredients.map((i) => i.group).filter(Boolean))] as string[];
+    const parts = [`${l.ingredients}:\n${main.map(line).join('\n')}`];
+    for (const g of groups) {
+      parts.push(`${g}:\n${ingredients.filter((i) => i.group === g).map(line).join('\n')}`);
+    }
+    sections.push(parts.join('\n\n'));
   }
 
   return sections.join('\n\n');
@@ -162,13 +181,20 @@ export function toRecipeDraft(
     instructions: flattenInstructions(recipe),
     basePortions: recipe.basePortions,
     status: RecipeStatus.Totry,
+    ovenTemperatureCelsius: recipe.ovenTemperatureCelsius,
+    ovenMode: recipe.ovenMode,
+    cookMinutes: recipe.cookMinutes,
+    totalMinutes: recipe.totalMinutes,
+    comments: recipe.comments,
     ingredients,
+    importedIngredients: flattenIngredients(recipe.ingredients, recipe.language),
     translation: t && {
       language: t.language,
       name: t.name,
+      ovenMode: t.ovenMode,
+      comments: t.comments,
       instructions: flattenInstructions({
         language: t.language,
-        ingredients: t.ingredients,
         // Translated text, original oven/wait flags (index-aligned).
         steps: t.steps.map((s, i) => ({ ...recipe.steps[i], text: s.text })),
         tips: t.tips,

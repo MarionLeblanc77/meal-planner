@@ -3,6 +3,7 @@ import { useDeleteRecipe, useRecipe } from "../../../hooks/useRecipes";
 import recipeStatusLabels from "../../../types/recipe-status";
 import CustomChip from "../../CustomDesignFeatures/CustomChips/CustomChip";
 import "./Recipe.css";
+import { formatTime } from "../../../utils/formatTime";
 
 function Recipe() {
   const { recipeId } = useParams();
@@ -13,6 +14,8 @@ function Recipe() {
 
   if (isLoading) return <div className="spinner">Loading...</div>
   if (isError) return <div className="error">Error : {error.message}</div>
+
+  console.log('recipe', recipe)
 
   return (
     <>
@@ -26,21 +29,14 @@ function Recipe() {
                 deleteRecipe.mutate(recipe.id)
                 navigate('/');
               }} >X</button>
-              {recipe.originalSource && <p> From: <span className="recipe_original_source">{recipe.originalSource}</span></p>}
+              {recipe.originalSource && <p> From: {
+                recipe.originalSource.slice(0, 4) === 'http' ? <a href={recipe.originalSource} target="_blank" rel="noopener noreferrer">{recipe.originalSource}</a> :
+                <span className="recipe_original_source">{recipe.originalSource}</span>
+              }</p>}
               <p> Base Portions: {recipe.basePortions}</p>
               <p> Status: {recipeStatusLabels[recipe.status]}</p>
-              <h3>Ingredients:</h3>
-              <ul className="chip_list">
-                {recipe.ingredients.map((ingredient) => (
-                  <li key={ingredient.id}>
-                    <CustomChip
-                      object={ingredient}
-                      />
-                  </li>
-                ))}
-              </ul>
               <h3>Categories:</h3>
-              <ul className="chip_list">
+              <ul className="vertical_chip_list">
                 {recipe.categories.map((category) => (
                   <li key={category.id}>
                     <CustomChip
@@ -49,6 +45,36 @@ function Recipe() {
                   </li>
                 ))}
               </ul>
+              <h3>Preparation:</h3>
+              {recipe.ovenTemperatureCelsius && (
+                <div>
+                  <h4>Oven instructions</h4>
+                  <p>Temperature: {recipe.ovenTemperatureCelsius}°C</p>
+                  {recipe.ovenMode && (
+                    <p>Oven Mode: {recipe.ovenMode}</p>
+                  )}
+                </div>
+              )}
+              {recipe.cookMinutes && <p>Cooking Time: {formatTime(recipe.cookMinutes)}</p>}
+              <p>Total Time: {formatTime(recipe.totalMinutes)}</p>
+              <h4>Instructions:</h4>
+              <p>{recipe.instructions}</p>
+              <h3>Ingredients:</h3>
+              <ul className="chip_list">
+                {recipe.ingredients.map((ingredient) => (
+                  <li key={ingredient.ingredientInfo.id}>
+                    <CustomChip
+                      object={ingredient.ingredientInfo}
+                      />
+                  </li>
+                ))}
+              </ul>
+              {recipe.comments && 
+                <div>
+                  <h3>Comments:</h3>
+                  <p>{recipe.comments}</p>
+                </div>
+              }
           </div>
           <Link to={`/recipes/${recipe.id}/edit`}>Change this recipe</Link>
         </>

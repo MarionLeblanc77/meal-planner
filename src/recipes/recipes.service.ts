@@ -1,11 +1,13 @@
 
 import { ILike, Repository } from 'typeorm';
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Recipe } from './entities/recipe.entity.js';
 import { CreateRecipeDto } from './dto/create-recipe.dto.js';
 import { PartialRecipeDto } from './dto/partial-recipe.dto.js';
 import { SearchRecipeDto } from './dto/search-recipe.dto.js';
+import { RecipeToIngredient } from './entities/recipe-ingredient.entity.js';
+import { Ingredient } from '../ingredients/entities/ingredient.entity.js';
 
 @Injectable()
 export class RecipesService {
@@ -15,7 +17,61 @@ export class RecipesService {
   ) {}
 
   async create(createRecipeDto: CreateRecipeDto): Promise<void> {
-    await this.recipeRepository.save(createRecipeDto);
+    const { ingredients, ...recipeFields } = createRecipeDto;
+
+    await this.recipeRepository.manager.transaction(async (manager) => {
+      const recipeRepository = manager.getRepository(Recipe);
+      const recipeToIngredientRepository = manager.getRepository(RecipeToIngredient);
+      const ingredientRepository = manager.getRepository(Ingredient);
+
+      const recipe = await recipeRepository.save(recipeFields);
+
+      const recipeIngredients = await Promise.all(
+        ingredients.map(async (item) => {
+          let ingredient: Ingredient | null = null;
+
+          if (item.ingredient.id) {
+            ingredient = await ingredientRepository.findOneBy({
+              id: item.ingredient.id,
+            });
+
+            if (!ingredient) {
+              throw new NotFoundException(
+                `Ingredient ${item.ingredient.id} not found`,
+              );
+            }
+          } else {
+            const name = item.ingredient.name?.trim();
+
+            if (!name) {
+              throw new BadRequestException(
+                'Each recipe ingredient needs a name',
+              );
+            }
+
+            ingredient = await ingredientRepository.findOneBy({ name });
+
+            if (!ingredient) {
+              ingredient = await ingredientRepository.save(
+                ingredientRepository.create({
+                  name,
+                  onSeason: item.ingredient.onSeason ?? true,
+                }),
+              );
+            }
+          }
+
+          return recipeToIngredientRepository.create({
+            quantity: item.quantity,
+            unit: item.unit,
+            recipe,
+            ingredient,
+          });
+        }),
+      );
+
+      await recipeToIngredientRepository.save(recipeIngredients);
+    });
   }
 
   async findAll(): Promise<Recipe[]> {
@@ -116,7 +172,82 @@ export class RecipesService {
   }
 
   async update(id: number, updateRecipeDto: PartialRecipeDto): Promise<void> {
-    await this.recipeRepository.save({ id, ...updateRecipeDto });
+    const { ingredients, ...recipeFields } = updateRecipeDto;
+
+    await this.recipeRepository.manager.transaction(async (manager) => {
+      const recipeRepository = manager.getRepository(Recipe);
+      const ingredientRepository = manager.getRepository(Ingredient);
+      const recipeToIngredientRepository =
+        manager.getRepository(RecipeToIngredient);
+
+      const recipe = await recipeRepository.findOneBy({ id });
+
+      if (!recipe) {
+        throw new NotFoundException(`Recipe ${id} not found`);
+      }
+
+      Object.assign(recipe, recipeFields);
+
+      await recipeRepository.save(recipe);
+
+      if (ingredients !== undefined) {
+        await recipeToIngredientRepository.delete({
+          recipe: { id },
+        });
+
+        const recipeIngredients: RecipeToIngredient[] = [];
+
+        for (const item of ingredients) {
+          let ingredientEntity: Ingredient | null = null;
+
+          if (item.ingredient?.id) {
+            ingredientEntity = await ingredientRepository.findOneBy({
+              id: item.ingredient.id,
+            });
+
+            if (!ingredientEntity) {
+              throw new NotFoundException(
+                `Ingredient ${item.ingredient.id} not found`,
+              );
+            }
+          } else {
+            const name = item.ingredient?.name?.trim();
+
+            if (!name) {
+              throw new BadRequestException(
+                'Each recipe ingredient needs a name',
+              );
+            }
+
+            ingredientEntity = await ingredientRepository.findOneBy({ name });
+
+            if (!ingredientEntity) {
+              ingredientEntity = await ingredientRepository.save(
+                ingredientRepository.create({
+                  name,
+                  onSeason: item.ingredient?.onSeason ?? true,
+                }),
+              );
+            }
+          }
+
+          recipeIngredients.push(
+            recipeToIngredientRepository.create({
+              quantity: item.quantity,
+              unit: item.unit,
+              recipe,
+              ingredient: ingredientEntity,
+            }),
+          );
+        }
+
+        if (recipeIngredients.length > 0) {
+          await recipeToIngredientRepository.save(recipeIngredients);
+        }
+      }
+
+      return recipe;
+    });
   }
 
   async remove(id: number): Promise<void> {

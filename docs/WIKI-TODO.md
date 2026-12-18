@@ -4,13 +4,14 @@
 
 ## Diverse Design / Features
 
-- (1) Instructions, temperature and mode, cooking time and total time, origin, comments (all recipe fields, but picture)
-- (3) Add Portions of ingredients (how to handle units ? conversion info)
-- (4) Add user system
+- (1) Add Portions of ingredients (how to handle units ? conversion info)
+- (2) Add user system
+- (3) Improve look of recipe and form to be more readable
 - Think about exclusion on the filters (at least ingredient)
 - Last added, last seen and top used the past rolling 6 months on the meal planning page
 - Equipement options in search ?
 - Search by source ?
+- Turn instructions into enriched text
 
 ## Translation
 
