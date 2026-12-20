@@ -100,7 +100,8 @@ export class RecipesService {
             .subQuery()
             .select('1')
             .from(Recipe, 'matchedRecipe')
-            .innerJoin('matchedRecipe.ingredients', 'matchedIngredient')
+            .innerJoin('matchedRecipe.ingredients', 'recipe_to_ingredient')
+            .innerJoin('recipe_to_ingredient.ingredient', 'matchedIngredient')
             .where('matchedRecipe.id = recipe.id')
             .andWhere('matchedIngredient.onSeason = false')
             .getQuery();
@@ -120,8 +121,8 @@ export class RecipesService {
             .subQuery()
             .select('matchedRecipe.id')
             .from(Recipe, 'matchedRecipe')
-            .innerJoin('matchedRecipe.ingredients', 'matchedIngredient')
-            .where('matchedIngredient.id IN (:...ingredientIds)')
+            .innerJoin('matchedRecipe.ingredients', 'recipe_to_ingredient', 'matchedIngredient')
+            .where('matchedIngredient.ingredient_id IN (:...ingredientIds)')
             .groupBy('matchedRecipe.id')
             .having('COUNT(DISTINCT matchedIngredient.id) = :ingredientCount')
             .getQuery();
