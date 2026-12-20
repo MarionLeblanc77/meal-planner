@@ -85,7 +85,7 @@ export class RecipesService {
   async search(searchRecipeDto: SearchRecipeDto): Promise<Recipe[]> {
     const query = this.recipeRepository
       .createQueryBuilder('recipe')
-      .leftJoinAndSelect('recipe.ingredients', 'ingredient')
+      .leftJoinAndSelect('recipe.ingredients', 'recipe_to_ingredient')
       .leftJoinAndSelect('recipe.categories', 'category');
 
     const name = searchRecipeDto.name;
@@ -113,7 +113,7 @@ export class RecipesService {
     const hasAllIngredients = searchRecipeDto.hasAllIngredients;
     if (ingredientIds.length > 0) {
       if (!hasAllIngredients) {
-        query.andWhere('ingredient.id IN (:...ingredientIds)', { ingredientIds })
+        query.andWhere('recipe_to_ingredient.ingredient_id IN (:...ingredientIds)', { ingredientIds })
       } else {
         query.andWhere((qb) => {
           const matchingRecipes = qb
