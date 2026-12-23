@@ -1,3 +1,5 @@
+import type { Recipe } from "./recipe"
+
 export interface Category {
   id: number
   name: string

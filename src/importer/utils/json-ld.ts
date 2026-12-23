@@ -14,11 +14,14 @@ export interface JsonLdRecipe {
   description?: string;
   language?: string;
   basePortions?: number;
+  ovenTemperatureCelsius?: number;
+  ovenMode?: string;
   prepMinutes?: number;
   cookMinutes?: number;
   totalMinutes?: number;
   ingredients: string[];
   steps: string[];
+  comments?: string;
   images: string[];
 }
 
@@ -64,6 +67,8 @@ export function findJsonLdRecipe(html: string): JsonLdRecipe | null {
     description: asText(recipe.description),
     language: asText(recipe.inLanguage),
     basePortions: parseYield(recipe.recipeYield),
+    ovenTemperatureCelsius: recipe.ovenTemperatureCelsius,
+    ovenMode: asText(recipe.ovenMode),
     prepMinutes: isoDurationToMinutes(recipe.prepTime),
     cookMinutes: isoDurationToMinutes(recipe.cookTime),
     totalMinutes: isoDurationToMinutes(recipe.totalTime),
@@ -72,6 +77,7 @@ export function findJsonLdRecipe(html: string): JsonLdRecipe | null {
       .map((i) => cleanIngredientLine(String(i)))
       .filter(Boolean),
     steps: flattenInstructions(recipe.recipeInstructions),
+    comments: asText(recipe.comments),
     images: resolveImages(recipe.image, byId),
   };
 }

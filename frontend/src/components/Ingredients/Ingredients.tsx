@@ -39,7 +39,7 @@ function Ingredients() {
                     onChange={(e)=>setOnGoingDraftIngredientName(e.currentTarget.value)}
                   />
                   <button
-                    className="naked_button"
+                    className="button_naked"
                     onClick={(e)=>{
                       e.preventDefault()
                       editIngredient.mutate({
@@ -53,7 +53,7 @@ function Ingredients() {
                     <MdCheck size={"1.3rem"} color="green"/>
                   </button>
                   <button
-                    className="naked_button"
+                    className="button_naked"
                     onClick={(e)=>{
                       e.preventDefault()
                       setOnGoingDraftIngredientName('');
@@ -66,7 +66,7 @@ function Ingredients() {
                 : <p>{ingredient.name}</p>
                 }
                 <button
-                  className={`naked_button ${ingredient.id === onGoingEditingIngredientId ? "button_ongoing" : ""}`}
+                  className={`button_naked ${ingredient.id === onGoingEditingIngredientId ? "button_ongoing" : ""}`}
                   type="button" 
                   onClick={(e)=>{
                     e.preventDefault()
@@ -77,7 +77,7 @@ function Ingredients() {
                   <MdEdit size={"1.3rem"}/>
                 </button>
                 <button 
-                  className={`naked_button ${ingredient.id === onGoingEditingIngredientId ? "button_ongoing_ingredient" : ""}`}
+                  className={`button_naked ${ingredient.id === onGoingEditingIngredientId ? "button_ongoing_ingredient" : ""}`}
                   type="button" 
                   onClick={() => deleteIngredient.mutate(ingredient.id)}>
                   <MdDeleteForever size={"1.3rem"}/>

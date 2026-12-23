@@ -104,8 +104,8 @@ function RecipeImport() {
                   {imported.summary && <p>{imported.summary}</p>}
                   <small>
                     {draft.ingredients.length} ingredients
-                    {draft.ingredients.some((i) => i.isNew) &&
-                      ` (${draft.ingredients.filter((i) => i.isNew).length} new)`}
+                    {draft.ingredients.some((i) => i.ingredient.isNew) &&
+                      ` (${draft.ingredients.filter((i) => i.ingredient.isNew).length} new)`}
                     {draft.basePortions && ` · for ${draft.basePortions}`}
                   </small>
                 </div>

@@ -10,29 +10,31 @@ Rules:
   Ignore recipes that are cut off / only partially visible.
 - Ingredients: split each line into
     "name"     = the bare ingredient only, as a short noun phrase ("gingembre", "concombres", "crème fraîche liquide"),
-    "quantity" = amount + unit exactly as written ("90 g", "2 c.à.s", "1 1/2 pounds", "3 ou 8"),
+    "quantity" = amount exactly as written ("90 g", "2 c.à.s", "1 1/2 pounds", "3 ou 8") put a zero if there is no amount,
+    "unit" = unit exactly as written ("g", "c.à.s", "pounds", ""), if the unit is a number of unit of the whole ingredient, leave as it is which is just en empty string (e.g. "1 egg" means unit is ""),
     "note"     = everything else: preparation, size, alternatives, weights in brackets
                  ("pelé, 2/3 râpés et 1/3 en rondelles de 3 mm", "standard, ou 8 concombres libanais (650 g)").
   Never put preparation words, brackets or quantities in "name".
   Ingredients written inline in the method text must still be listed.
   Sub-recipes (a dipping sauce, a garlic sauce described in a tip, a topping): list their ingredients with
   "group" set to the sub-recipe name (e.g. "Sauce à l'ail"). Main-recipe ingredients have no group.
-  "Sel, poivre" / "salt and pepper" may stay as one ingredient.
+  "Sel, poivre" / "salt and pepper" have to be separated as two ingredients: "Sel" and "Poivre".
 - If ingredient quantities are given in a table with several serving-size columns, use ONLY the column
   for 4-6 people (or the closest to 4) and set basePortions to the lower bound of that column (e.g. 4).
-- Steps: one entry per step, text as written (you may drop step numbers).
-  Set ovenTempC when a step uses the oven (convert °F / "thermostat N" to °C: th. N ≈ N×30 °C).
+- Steps: one entry per step, text as written.
+  Set ovenTempC when a step uses the oven (convert °F / "thermostat N" to °C: th. N ≈ N×30 °C). If a recipe has multiple oven steps at different temperatures, set ovenTemperatureCelsius to the highest temperature.
   Set waitMinutes ONLY for hands-off time where the cook is free: resting, chilling, rising, marinating,
   long unattended simmering (≥ 15 min). Do NOT set it for active cooking (sautéing, stirring, frying, browning)
-  or for short durations. Never set it to 0 — omit it instead.
+  or for short durations. Never set it to 0 — omit it instead. 
 - Times: prepMinutes/cookMinutes/totalMinutes as integers only when written as a time with a unit
-  (e.g. "Préparation : 20 min"). Do not interpret unlabelled numbers or icons as times. Omit if unknown.
-- Tips: collect cooking tips, the cook's personal notes, serving/pairing advice (incl. wine) and useful
-  intro remarks such as make-ahead advice ("Astuce du chef", "Notes:", "L'astuce ..."). Compact long ones
+  (e.g. "Préparation : 20 min"). Do not interpret unlabelled numbers or icons as times. Omit if unknown. If totalMinutes is unknown, set totalMinutes to the sum of prepMinutes, cookMinutes and the sum of the waitMinutes if at least one of them is available.
+- Tips: collect cooking tips, serving/pairing advice (incl. wine) and useful
+  intro remarks such as make-ahead advice ("Astuce du chef", "Notes:", "L'astuce ..."). Take only tips that come from the recipe source, not handwritten notes. Compact long ones
   to one or two sentences. Do NOT put in tips: appliance model numbers or settings ("Robot : 3200"),
   equipment lists, nutrition facts, yield counts, or anything already captured as an ingredient or step.
   If a tip describes a sub-recipe, its ingredients go in "ingredients" (with a group) and the tip keeps
   only a short mention ("Délicieux avec une sauce à l'ail").
+- Comments: collect user comments, reviews, or notes from the source. They are for example handwritten notes or sticky notes.
 - Summary: one or two sentences describing the dish.
 - If text is unreadable, write [illegible] in its place rather than guessing.
 - Never invent ingredients, quantities or steps that are not in the source.

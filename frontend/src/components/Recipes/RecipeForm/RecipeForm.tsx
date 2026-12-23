@@ -4,13 +4,14 @@ import { useSearchIngredients } from "../../../hooks/useIngredients";
 import { useCreateOrEditRecipe, useRecipe, useSearchSources } from "../../../hooks/useRecipes";
 import { useCategories, useCreateOrEditCategory } from "../../../hooks/useCategories";
 import type { Recipe } from "../../../types/recipe";
-import type { IngredientInput } from "../../../types/ingredient";
 import type { Category } from "../../../types/category";
-import type { ImportReviewState } from "../../../types/importer";
+import type { ImportReviewState } from "../../../types/importer"; 
+import type { ImportedOrNormalIngredientsListItem } from "../../../types/ingredient";
 import CustomSearch from "../../CustomDesignFeatures/CustomSearch/CustomSearch";
 import CustomOnOffChip from "../../CustomDesignFeatures/CustomChips/CustomOnOffChip";
 import "../RecipeAdd/RecipeImport/RecipeImport.css";
 import CustomDeletableChip from "../../CustomDesignFeatures/CustomChips/CustomDeletableChip";
+import "./RecipeForm.css"
 
 function RecipeForm() {
   const navigate = useNavigate();
@@ -20,19 +21,23 @@ function RecipeForm() {
   const draft = importState?.importDraft;
   const [useTranslation, setUseTranslation] = useState(false);
   const draftText = useTranslation && draft?.translation ? draft.translation : draft;
-
+  
   const { data: recipe, isLoading, isError, error, isFetching } = useRecipe(recipeId ? parseInt(recipeId) : undefined);
   const createOrEditRecipe = useCreateOrEditRecipe(recipeId ? parseInt(recipeId) : undefined);
 
   // TODO!: factorize ingredients and categories search and add to a custom hook to avoid code duplication
-  const [ingredients, setIngredients] = useState<Recipe['ingredients']>(recipe?.ingredients ?? draft?.ingredients ?? []);
+  const [ingredients, setIngredients] = useState<ImportedOrNormalIngredientsListItem[]>(recipe?.ingredients ?? draft?.ingredients ?? []);
   const [searchedIngredient, setSearchedIngredient] = useState<string>('')
   const { data : ingredientsData, isLoading: isLoadingIngredientSearch, isError: isErrorIngredientSearch, error: errorIngredientSearch } = useSearchIngredients({ name: searchedIngredient.trim().toLowerCase() }, ingredients);
   const ingredientList = ingredientsData ?? []
 
   const addIngredient = ({searchedIngredientID, searchedIngredient}: {searchedIngredientID: number | undefined, searchedIngredient: string}) => {
     if (searchedIngredient.trim() !== '') {
-      const newIngredient: IngredientInput = { id: searchedIngredientID, name: searchedIngredient.trim() };
+      const newIngredient: ImportedOrNormalIngredientsListItem = {
+        ingredient: { id: searchedIngredientID, name: searchedIngredient.trim() },
+        quantity: 0,
+        unit: ''
+      };
       setIngredients([...ingredients, newIngredient]);      
     }
   }
@@ -76,19 +81,64 @@ function RecipeForm() {
   if (isLoading) return <div className="spinner">Loading...</div>
   if (isError) return <div className="error">Error : {error.message}</div>
 
+  const onUnitChange = (value: string, index: number) => {
+    setIngredients(prev => prev.map((ing, i)=>{
+      if (i === index) {
+        return {...ing, unit: value}
+      }
+      return ing
+    }))
+    
+  }
+  const onQuantityChange = (value: number, index: number) => {
+    setIngredients(prev => prev.map((ing, i)=>{
+      if (i === index) {
+        return {...ing, quantity: value}
+      }
+      return ing
+    }))
+  }
+
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     const formData = new FormData(e.currentTarget);
-    createOrEditRecipe.mutate({
-      name: formData.get('name') as Recipe['name'],
-      instructions: formData.get('instructions') as Recipe['instructions'],
-      basePortions: formData.get('basePortions') ? parseInt(formData.get('basePortions') as string) : 0 as Recipe['basePortions'],
-      status: formData.get('status') as Recipe['status'],
-      originalSource: originalSource,
-      ingredients: ingredients,
-      categories: categories
-    })
-    navigate(importState?.returnTo ?? '/');
+
+    const quantityInputs = document.getElementsByClassName('input_quantity');
+    const focusElement = document.activeElement
+    let ingredientsToSave = ingredients
+    for (const element of quantityInputs){
+      if(element === focusElement) {
+        const elementIndex = parseInt(element.getAttribute('data-index') ?? '');
+        const quantityDraft = formData.get(`quantity_${elementIndex}`) as string
+        const quantity = quantityDraft ? parseFloat(quantityDraft) as number : 0
+        ingredientsToSave = ingredientsToSave.map((ing, i) =>
+          i === elementIndex ? { ...ing, quantity } : ing
+        );
+      }
+    };
+
+    createOrEditRecipe.mutate(
+      {
+        name: formData.get('name') as Recipe['name'],
+        instructions: formData.get('instructions') as Recipe['instructions'],
+        basePortions: formData.get('basePortions') ? parseInt(formData.get('basePortions') as string) : undefined as Recipe['basePortions'],
+        status: formData.get('status') as Recipe['status'],
+        originalSource: originalSource,
+        ovenTemperatureCelsius: formData.get('ovenTemperatureCelsius') ? parseInt(formData.get('ovenTemperatureCelsius') as string) : undefined as Recipe['ovenTemperatureCelsius'],
+        ovenMode: formData.get('ovenMode') as Recipe['ovenMode'],
+        cookMinutes: formData.get('cookMinutes') ? parseInt(formData.get('cookMinutes') as string) : undefined as Recipe['cookMinutes'],
+        totalMinutes: formData.get('totalMinutes') ? parseInt(formData.get('totalMinutes') as string) : undefined as Recipe['totalMinutes'],
+        comments: formData.get('comments') as Recipe['comments'],
+        importedIngredients: formData.get('importedIngredients') as Recipe['importedIngredients'],
+        ingredients: ingredientsToSave,
+        categories: categories
+      }, 
+      {
+        onSuccess: (savedRecipeId) => {
+          navigate(importState?.returnTo ?? `/recipes/${savedRecipeId}`);
+        } 
+      }
+    )
   }
 
   return (
@@ -163,6 +213,20 @@ function RecipeForm() {
           </label>
         </div>
         <div>
+          <label>Temperature (in celsius):
+            <input type="number" name="ovenTemperatureCelsius" id="ovenTemperatureCelsius" defaultValue={recipe?.ovenTemperatureCelsius || draft?.ovenTemperatureCelsius || ''} />
+          </label>
+          <label>Oven Mode:
+            <input type="text" name="ovenMode" id="ovenMode" key={`ovenMode-${useTranslation}`} defaultValue={recipe?.ovenMode || draftText?.ovenMode || ''} />
+          </label>
+          <label>Cooking Time (in minutes):
+            <input type="number" name="cookMinutes" id="cookMinutes" defaultValue={recipe?.cookMinutes || draft?.cookMinutes || ''} />
+          </label>
+          <label>Total Time (in minutes):
+            <input type="number" name="totalMinutes" id="totalMinutes" defaultValue={recipe?.totalMinutes || draft?.totalMinutes || ''} />
+          </label>
+        </div>
+        <div>
           <label>Ingredients:
             <CustomSearch 
               searchItem={searchedIngredient} 
@@ -178,22 +242,34 @@ function RecipeForm() {
               addOption={true}
               resultsOnTop={true}
              />
-            <ul className="chip_list">
+            <ul className="vertical_chip_list">
               {ingredients.map((ingredient, index) => (
-                <li key={index}>
+                <li key={ingredient.ingredient.name} className="ingredient_list_item">
                   <CustomDeletableChip
-                    object={ingredient}
-                    deleteAction={() => setIngredients(ingredients.filter((_, i) => i !== index))}
+                    object={ingredient.ingredient}
+                    deleteAction={() => {
+                      setIngredients(ingredients.filter((ing) => ing.ingredient.name !== ingredient.ingredient.name))
+                    }}
+                    prefixObject={{
+                      quantity: ingredient.quantity,
+                      unit: ingredient.unit,
+                      index,
+                      onQuantityChange,
+                      onUnitChange,
+                    }}
                     />
-                  {ingredient.isNew && <span className="ingredient-new" title="Will be created as a new ingredient">new</span>}
-                  {(ingredient.quantity || ingredient.originalName || ingredient.group) && (
+                  {ingredient.ingredient.isNew && <span className="ingredient-new" title="Will be created as a new ingredient">new</span>}
+                  {importState && (ingredient.quantity || ingredient.ingredient.originalName || ingredient.ingredient.group) && (
                     <span className="ingredient-detail">
-                      {[ingredient.quantity, ingredient.originalName && `"${ingredient.originalName}"`, ingredient.group].filter(Boolean).join(" · ")}
+                      {[ingredient.quantity, ingredient.unit, ingredient.ingredient.originalName && `"${ingredient.ingredient.originalName}"`, ingredient.ingredient.group].filter(Boolean).join(" · ")}
                     </span>
                   )}
                 </li>
               ))}
             </ul>
+          </label>
+          <label className="hidden">Hidden ingredient list from importer:
+            <input type="hidden" name="importedIngredients" value={recipe?.importedIngredients || draft?.importedIngredients || ""} />
           </label>
         </div>
         <div>
@@ -237,6 +313,11 @@ function RecipeForm() {
             >
               +
             </button>
+          </label>
+        </div>
+        <div>
+          <label>Comments:
+            <textarea id="comments" name="comments" key={`comments-${useTranslation}`}  rows={5} cols={33} defaultValue={recipe?.comments || draftText?.comments || ''} />
           </label>
         </div>
         <button>{window.location.href.includes('edit') ? 'Update this recipe' : 'Add this recipe'}</button>

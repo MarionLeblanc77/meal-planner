@@ -1,6 +1,7 @@
 import { skipToken, useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
 import { axiosInstance } from '../utils/axios'
 import type { Ingredient, IngredientInput } from '../types/ingredient';
+import type { ImportedOrNormalIngredientsListItem } from '../types/importer';
 
 async function fetchIngredients(): Promise<Ingredient[]> {
   const result = await axiosInstance.get("http://[::1]:3000/ingredients/");
@@ -16,12 +17,12 @@ export function useIngredients() {
   })
 }
 
-async function fetchTop10NotSelectedIngredients(ingredients: IngredientInput[]): Promise<Ingredient[]> {
+async function fetchTop10NotSelectedIngredients(ingredients: ImportedOrNormalIngredientsListItem[]): Promise<Ingredient[]> {
   const result = await axiosInstance.post("http://[::1]:3000/ingredients/search/top10-not-selected", ingredients);
   return result.data;
 }
 
-export function useTop10NotSelectedIngredients(ingredients: IngredientInput[] | undefined) {
+export function useTop10NotSelectedIngredients(ingredients: ImportedOrNormalIngredientsListItem[] | undefined) {
   return useQuery({
     queryKey: ['search', 'ingredients', 'top10-not-selected'],
     queryFn: () => fetchTop10NotSelectedIngredients(ingredients || []),
@@ -44,12 +45,12 @@ export function useIngredient(id: number | undefined) {
   })
 }
 
-async function searchIngredients(searchInput: IngredientInput, ingredients: IngredientInput[] | undefined): Promise<Ingredient[]> {
-  const result = await axiosInstance.post("http://[::1]:3000/ingredients/search", { name: searchInput.name, ingredients: ingredients?.map((ingredient) => ingredient.id) });
+async function searchIngredients(searchInput: IngredientInput, ingredients: ImportedOrNormalIngredientsListItem[] | undefined): Promise<Ingredient[]> {
+  const result = await axiosInstance.post("http://[::1]:3000/ingredients/search", { name: searchInput.name, ingredients: ingredients?.map((ingredient) => ingredient.ingredient.id) });
   return result.data;
 }
 
-export function useSearchIngredients(searchInput: IngredientInput | undefined, ingredients: IngredientInput[] | undefined) {
+export function useSearchIngredients(searchInput: IngredientInput | undefined, ingredients: ImportedOrNormalIngredientsListItem[] | undefined) {
   return useQuery({
     queryKey: ['search', 'ingredients', searchInput, ingredients],
     queryFn: searchInput === undefined || searchInput.name === '' ? () => fetchTop10NotSelectedIngredients(ingredients || []) : () => searchIngredients(searchInput, ingredients),

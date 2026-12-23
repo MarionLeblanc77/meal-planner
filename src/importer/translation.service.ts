@@ -37,14 +37,19 @@ export class TranslationService {
     const payload = {
       name: recipe.name,
       summary: recipe.summary,
-      ingredients: recipe.ingredients.map(({ name, quantity, note, group }) => ({
-        name,
+      ovenMode: recipe.ovenMode,
+      ingredients: recipe.ingredients.map(({ ingredient : {name, note, group }, quantity, unit }) => ({
+        ingredient: {
+          name,
+          note,
+          group
+        },
         quantity,
-        note,
-        group,
+        unit,
       })),
       steps: recipe.steps.map(({ text }) => ({ text })),
       tips: recipe.tips,
+      comments: recipe.comments,
     };
 
     try {

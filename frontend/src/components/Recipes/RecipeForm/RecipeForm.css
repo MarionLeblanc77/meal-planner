@@ -1,0 +1,4 @@
+.ingredient_list_item {
+  display: flex;
+  align-items: center;
+}

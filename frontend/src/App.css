@@ -3,6 +3,10 @@
   padding: 5rem;
 }
 
+.hidden {
+  display: none;
+}
+
 .form {
   border: solid 1px black; 
   padding: 5px; 
@@ -18,6 +22,11 @@
   list-style-type: none;
 }
 
+.vertical_chip_list{
+  padding: 0;
+  list-style-type: none;
+}
+
 .switch {
    display: flex;
    flex-direction: row;
@@ -25,9 +34,14 @@
    gap: 0.5rem;
 }
 
-.naked_button{
+.button_naked{
   border: none;
   background-color: transparent;
+}
+
+.input_naked{
+  border: none;
+  width: fit-content;
 }
 
 .onHover{

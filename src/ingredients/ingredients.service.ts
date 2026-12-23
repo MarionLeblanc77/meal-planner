@@ -5,6 +5,7 @@ import { Ingredient } from './entities/ingredient.entity.js';
 import { CreateIngredientDto } from './dto/create-ingredient.dto.js';
 import { PartialIngredientDto } from './dto/partial-ingredient.dto.js';
 import { SearchIngredientDto } from './dto/search-ingredient.dto.js';
+import { RecipeToIngredient } from '../recipes/entities/recipe-ingredient.entity.js';
 
 @Injectable()
 export class IngredientsService {
@@ -50,15 +51,15 @@ export class IngredientsService {
 
     const query = this.ingredientRepository
       .createQueryBuilder('ingredient')
-      .leftJoin('ingredient.recipes', 'recipe')
-      .addSelect('COUNT(recipe.id)', 'recipeCount');
+      .leftJoin(RecipeToIngredient, 'recipe_to_ingredient', 'recipe_to_ingredient.ingredient_id = ingredient.id')
+      .addSelect('COUNT(recipe_to_ingredient.recipeToIngredientId)', 'occurenceCount');
 
     if (ingredientIds.length > 0) {
       query.where('ingredient.id NOT IN (:...ingredientIds)');
     }
 
     query.groupBy('ingredient.id')
-      .orderBy('recipeCount', 'DESC')
+      .orderBy('occurenceCount', 'DESC')
       .limit(10)
       .setParameters({ ingredientIds });
     
