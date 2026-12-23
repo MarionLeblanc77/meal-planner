@@ -4,7 +4,6 @@
 
 ## Diverse Design / Features
 
-- (1) Add Portions of ingredients (how to handle units ? conversion info)
 - (2) Add user system
 - (3) Improve look of recipe and form to be more readable
 - Think about exclusion on the filters (at least ingredient)
@@ -28,10 +27,15 @@ Common decision 26/09/17 :
 
 ### Ingredient conversion
 
+#### Decided
+
 - The original value of quantity and unit is stored in the database
-- Prefered unit for ingredient ?
-- Conversion in the front or in the back ?
-- Show an equivalence table ?
+
+#### To decide
+
+- How to handle prefered unit for ingredient ? By user or by recipe-ingredient relation ? Can the user want g in a recipe and cups in another for example ? (maybe if an ingredient can have very small and very large quantities)
+- Have an equivalence table page ? Can the user change those equivalences ?
+- Conversion in the front or in the back ? I(ML) think in the back because it would be better that they are llm generated (too many possible ingredient to do it manually) so it is better handled in the back. Also if the user can change its conversions, then it will be stored in database and so it is better to convert directly in the back.
 
 ## AI importer
 
