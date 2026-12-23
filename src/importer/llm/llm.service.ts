@@ -150,12 +150,20 @@ export class LlmService {
 /** Code-side guard for rules models don't always follow. */
 export function sanitizeRecipe(recipe: ExtractedRecipe): ExtractedRecipe {
   const { prepMinutes, cookMinutes } = recipe;
+  let waitMinutes = 0
+  recipe.steps.forEach((step)=>
+    {
+      if (step.waitMinutes) {
+        waitMinutes += step.waitMinutes
+      }
+    }
+  )
   return {
     ...recipe,
     // Models only report totals that are written down; derive the obvious case.
     totalMinutes:
       recipe.totalMinutes ??
-      (prepMinutes !== undefined && cookMinutes !== undefined ? prepMinutes + cookMinutes : undefined),
+      (!prepMinutes && !cookMinutes && waitMinutes === 0 ? undefined : (prepMinutes ? prepMinutes : 0) + (cookMinutes ? cookMinutes : 0) + waitMinutes),
     ingredients: recipe.ingredients.map((i) => ({
       ingredient: {
         name: i.ingredient.name.trim(),

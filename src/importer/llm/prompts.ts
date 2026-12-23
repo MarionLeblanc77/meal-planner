@@ -10,7 +10,8 @@ Rules:
   Ignore recipes that are cut off / only partially visible.
 - Ingredients: split each line into
     "name"     = the bare ingredient only, as a short noun phrase ("gingembre", "concombres", "crème fraîche liquide"),
-    "quantity" = amount + unit exactly as written ("90 g", "2 c.à.s", "1 1/2 pounds", "3 ou 8"),
+    "quantity" = amount exactly as written ("90 g", "2 c.à.s", "1 1/2 pounds", "3 ou 8") put a zero if there is no amount,
+    "unit" = unit exactly as written ("g", "c.à.s", "pounds", ""), if the unit is a number of unit of the whole ingredient, leave as it is which is just en empty string (e.g. "1 egg" means unit is ""),
     "note"     = everything else: preparation, size, alternatives, weights in brackets
                  ("pelé, 2/3 râpés et 1/3 en rondelles de 3 mm", "standard, ou 8 concombres libanais (650 g)").
   Never put preparation words, brackets or quantities in "name".

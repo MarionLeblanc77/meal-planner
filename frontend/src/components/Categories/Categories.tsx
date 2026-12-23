@@ -36,7 +36,7 @@ function Categories() {
                       onChange={(e)=>setOnGoingDraftCategoryName(e.currentTarget.value)}
                     />
                     <button
-                      className="naked_button"
+                      className="button_naked"
                       onClick={(e)=>{
                         e.preventDefault()
                         editCategory.mutate({
@@ -50,7 +50,7 @@ function Categories() {
                       <MdCheck size={"1.3rem"} color="green"/>
                     </button>
                     <button
-                      className="naked_button"
+                      className="button_naked"
                       onClick={(e)=>{
                         e.preventDefault()
                         setOnGoingDraftCategoryName('');
@@ -63,7 +63,7 @@ function Categories() {
                   : <p>{category.name}</p>
                 }
                 <button
-                  className={`naked_button ${category.id === onGoingEditingCategoryId ? "button_ongoing" : ""}`}
+                  className={`button_naked ${category.id === onGoingEditingCategoryId ? "button_ongoing" : ""}`}
                   type="button" 
                   onClick={(e)=>{
                     e.preventDefault()
@@ -74,7 +74,7 @@ function Categories() {
                   <MdEdit size={"1.3rem"}/>
                 </button>
                 <button 
-                  className={`naked_button ${category.id === onGoingEditingCategoryId ? "button_ongoing_ingredient" : ""}`}
+                  className={`button_naked ${category.id === onGoingEditingCategoryId ? "button_ongoing_ingredient" : ""}`}
                   type="button" 
                   onClick={() => deleteCategory.mutate(category.id)}>
                   <MdDeleteForever size={"1.3rem"}/>

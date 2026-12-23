@@ -63,6 +63,7 @@ function Recipe() {
                   <li key={ingredient.ingredient.id}>
                     <CustomChip
                       object={ingredient.ingredient}
+                      prefixObject={{quantity: ingredient.quantity, unit: ingredient.unit}}
                       />
                   </li>
                 ))}

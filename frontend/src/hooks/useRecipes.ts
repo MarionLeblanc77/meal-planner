@@ -47,7 +47,7 @@ export function useSearchRecipes(searchInput: RecipeInput | undefined) {
   })
 }
 
-async function createOrEditRecipe(id: number | undefined, recipeData: RecipeInput): Promise<Recipe> {
+async function createOrEditRecipe(id: number | undefined, recipeData: RecipeInput): Promise<Recipe['id']> {
   const result = await axiosInstance.post(`http://[::1]:3000/recipes/${id ? id + '/edit' : ''}`, recipeData);
   return result.data;
 }

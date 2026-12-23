@@ -73,16 +73,16 @@ describe('sanitizeRecipe', () => {
     const r = sanitizeRecipe({
       name: 'x',
       language: 'fr',
-      ingredients: [{ name: 'sel', note: '  ', group: '' }],
+      ingredients: [ {ingredient : { name: 'sel', note: '  ', group: '' }, quantity: 0, unit: ""}],
       steps: [
         { text: 'a', waitMinutes: 0, ovenTempC: 0 },
         { text: 'b', waitMinutes: 20, ovenTempC: 180 },
       ],
       tips: [],
     });
-    expect(r.ingredients[0]).toEqual({ name: 'sel', note: undefined, group: undefined });
+    expect(r.ingredients[0]).toEqual({ingredient : { name: 'sel', note: undefined, group: undefined }, quantity: 0, unit: ""});
     expect(r.totalMinutes).toBeUndefined();
-    expect(sanitizeRecipe({ ...r, prepMinutes: 20, cookMinutes: 40 }).totalMinutes).toBe(60);
+    expect(sanitizeRecipe({ ...r, prepMinutes: 20, cookMinutes: 40 }).totalMinutes).toBe(80);
     expect(
       sanitizeRecipe({ ...r, prepMinutes: 20, cookMinutes: 40, totalMinutes: 90 }).totalMinutes,
     ).toBe(90);
@@ -99,9 +99,9 @@ describe('recipe draft', () => {
     language: 'fr',
     basePortions: 4,
     ingredients: [
-      { name: 'Crème fraîche liquide', quantity: '320 ml' },
-      { name: 'Œufs', quantity: '2' },
-      { name: 'crème fraîche liquide', quantity: '1 c.s.' }, // duplicate (sauce)
+      { ingredient: { name: 'Crème fraîche liquide'}, quantity: 320, unit: "ml" },
+      { ingredient:{ name: 'Œufs'}, quantity: 2, unit: "" },
+      { ingredient:{ name: 'crème fraîche liquide'}, quantity: 1, unit : 'c.s.' }, // duplicate (sauce)
     ],
     steps: [
       { text: 'Lavez les légumes.' },
@@ -136,14 +136,14 @@ describe('recipe draft', () => {
     const draft = toRecipeDraft(
       {
         ...recipe,
-        ingredients: [{ name: 'Œufs', quantity: '2' }],
+        ingredients: [ { ingredient : { name: 'Œufs'}, quantity: 2, unit: "" }],
         steps: [{ text: 'Glissez le plat au four.', ovenTempC: 180 }],
         tips: [],
         translation: {
           language: 'en',
           machineTranslated: true,
           name: 'Spring clafoutis',
-          ingredients: [{ name: 'Eggs', quantity: '2' }],
+          ingredients: [{ingredient: { name: 'Eggs'}, quantity: 2, unit: "" }],
           steps: [{ text: 'Put the dish in the oven.' }],
           tips: [],
         },
@@ -180,12 +180,12 @@ describe('recipe draft', () => {
     const draft = toRecipeDraft(
       {
         ...recipe,
-        ingredients: [{ name: 'Œufs', quantity: '2' }, { name: 'Oignons', quantity: '1 c.à.s', note: 'émincés' }],
+        ingredients: [{ingredient: { name: 'Œufs', note: 'émincés'}, quantity: 2, unit: "" }, { ingredient: { name: 'Oignons'}, quantity: 1, unit: 'c.à.s' }],
         translation: {
           language: 'en',
           machineTranslated: true,
           name: 'Clafoutis',
-          ingredients: [{ name: 'Eggs', quantity: '2' }, { name: 'Onions', quantity: '1 tbsp', note: 'sliced' }],
+          ingredients: [{ingredient: { name: 'Eggs'}, quantity: 2, unit: "" }, { ingredient: { name: 'Onions', note: 'sliced'}, quantity: 1, unit: 'tbsp' }],
           steps: recipe.steps.map((s) => ({ text: s.text })),
           tips: recipe.tips,
         },
@@ -203,9 +203,9 @@ describe('recipe draft', () => {
       {
         ...recipe,
         ingredients: [
-          { name: 'Sweet potatoes', quantity: '1 1/2 pounds' },
-          { name: 'Diamond Crystal kosher salt' },
-          { name: 'sea salt', group: 'Topping' },
+          { ingredient: { name: 'Sweet potatoes'}, quantity: 1.5, unit : 'pounds' },
+          { ingredient: { name: 'Diamond Crystal kosher salt'}, quantity: 0, unit: "" },
+          { ingredient: { name: 'sea salt', group: 'Topping'}, quantity: 0, unit: "" },
         ],
       },
       [{ id: 9, name: 'salt' }],

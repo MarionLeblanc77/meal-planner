@@ -11,9 +11,8 @@ export class RecipesController {
   constructor(private readonly recipesService: RecipesService) {}
 
   @Post()
-  async create(@Body() createRecipeDto: CreateRecipeDto) : Promise<void>  {
-    await this.recipesService.create(createRecipeDto);
-    return;
+  async create(@Body() createRecipeDto: CreateRecipeDto) : Promise<Recipe['id']>  {
+    return (await this.recipesService.create(createRecipeDto)).id;
   }
 
   @Get()
@@ -43,9 +42,8 @@ export class RecipesController {
 
   // TODO : see if it is interesting to use @Put instead of @Post if frontend updates to smt that can differentiate
   @Post(':id/edit')
-  async update(@Param('id') id: number, @Body() updateRecipeDto: PartialRecipeDto) : Promise<void> {
-    await this.recipesService.update(id, updateRecipeDto);
-    return;
+  async update(@Param('id') id: number, @Body() updateRecipeDto: PartialRecipeDto) : Promise<Recipe['id']> {
+    return (await this.recipesService.update(id, updateRecipeDto)).id;
   }
 
   @Delete(':id/delete')

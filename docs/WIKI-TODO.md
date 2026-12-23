@@ -12,6 +12,7 @@
 - Equipement options in search ?
 - Search by source ?
 - Turn instructions into enriched text
+- Optional ingredients/variations : This ingredient OR that ingredient (Tofu OR chicken)
 
 ## Translation
 
@@ -24,6 +25,13 @@ Common decision 26/09/17 :
 ## Database structure
 
 - How to handle user data : 1 database per user or a join table ?
+
+### Ingredient conversion
+
+- The original value of quantity and unit is stored in the database
+- Prefered unit for ingredient ?
+- Conversion in the front or in the back ?
+- Show an equivalence table ?
 
 ## AI importer
 

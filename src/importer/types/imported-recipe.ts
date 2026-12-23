@@ -24,12 +24,10 @@ export const ImportedIngredientSchema = z.object({
   }),
   quantity: z
     .number()
-    .optional()
     .describe('Amount as written e.g. "200", "2", "1/2"'),
   unit: z
     .string()
-    .optional()
-    .describe('Unit as written, e.g. "g", "c.à.s". "unit" si pas précisé e.g. "1 oeuf"'),
+    .describe('Unit as written, e.g. "g", "c.à.s". If not defined or is a number of the whole ingredient of, leave as empty string "" e.g. "1 oeuf" leads to ""'),
 });
 
 export const ImportedStepSchema = z.object({
@@ -92,8 +90,8 @@ export const RecipeTranslationSchema = z.object({
         note: z.string().optional(),
         group: z.string().optional(),
       }),      
-      quantity: z.number().optional().describe('Translate quantity numbers only, e.g. "1/2" → "0.5"'),
-      unit: z.string().optional().describe('Translate unit words only, e.g. "c.à.s" → "tbsp"'),
+      quantity: z.number().describe('Translate quantity numbers only, e.g. "1/2" → "0.5"'),
+      unit: z.string().describe('Translate unit words only, e.g. "c.à.s" → "tbsp"'),
     }),
   ),
   steps: z.array(z.object({ text: z.string().min(1) })),

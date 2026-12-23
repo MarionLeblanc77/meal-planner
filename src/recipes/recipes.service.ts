@@ -16,10 +16,10 @@ export class RecipesService {
     private readonly recipeRepository: Repository<Recipe>,
   ) {}
 
-  async create(createRecipeDto: CreateRecipeDto): Promise<void> {
+  async create(createRecipeDto: CreateRecipeDto): Promise<Recipe> {
     const { ingredients, ...recipeFields } = createRecipeDto;
 
-    await this.recipeRepository.manager.transaction(async (manager) => {
+    const result = await this.recipeRepository.manager.transaction(async (manager) => {
       const recipeRepository = manager.getRepository(Recipe);
       const recipeToIngredientRepository = manager.getRepository(RecipeToIngredient);
       const ingredientRepository = manager.getRepository(Ingredient);
@@ -71,7 +71,10 @@ export class RecipesService {
       );
 
       await recipeToIngredientRepository.save(recipeIngredients);
+      return recipe
     });
+
+    return result
   }
 
   async findAll(): Promise<Recipe[]> {
@@ -174,10 +177,10 @@ export class RecipesService {
     });
   }
 
-  async update(id: number, updateRecipeDto: PartialRecipeDto): Promise<void> {
+  async update(id: number, updateRecipeDto: PartialRecipeDto): Promise<Recipe> {
     const { ingredients, ...recipeFields } = updateRecipeDto;
 
-    await this.recipeRepository.manager.transaction(async (manager) => {
+    const result = await this.recipeRepository.manager.transaction(async (manager) => {
       const recipeRepository = manager.getRepository(Recipe);
       const ingredientRepository = manager.getRepository(Ingredient);
       const recipeToIngredientRepository =
@@ -251,6 +254,7 @@ export class RecipesService {
 
       return recipe;
     });
+    return result
   }
 
   async remove(id: number): Promise<void> {

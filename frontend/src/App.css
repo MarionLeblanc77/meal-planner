@@ -34,9 +34,14 @@
    gap: 0.5rem;
 }
 
-.naked_button{
+.button_naked{
   border: none;
   background-color: transparent;
+}
+
+.input_naked{
+  border: none;
+  width: fit-content;
 }
 
 .onHover{
