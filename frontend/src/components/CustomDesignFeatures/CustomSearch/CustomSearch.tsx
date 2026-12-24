@@ -3,6 +3,7 @@ import type { Searchable } from '../../../types/search'
 import './CustomSearch.css'
 
 interface SearchComponentProps<Searchable> {
+  inputName: string;
   searchItem: string;
   setSearchItem: React.Dispatch<React.SetStateAction<string>>;
   isLoading: boolean;
@@ -20,15 +21,16 @@ interface SearchComponentProps<Searchable> {
   style?: string;
 }
 
-function CustomSearch<T extends Searchable>({ searchItem, setSearchItem, isLoading, isError, error, searchResult = [], emptySearchMsg = 'No items found', onCreateItem = undefined, onSelectItem = undefined, inputProps = {}, addOption = false, isAlwaysVisible = false, resultsOnTop = false, hasOnePossibleSelection = false, style }: SearchComponentProps<T>) {
+function CustomSearch<T extends Searchable>({ inputName, searchItem, setSearchItem, isLoading, isError, error, searchResult = [], emptySearchMsg = 'No items found', onCreateItem = undefined, onSelectItem = undefined, inputProps = {}, addOption = false, isAlwaysVisible = false, resultsOnTop = false, hasOnePossibleSelection = false, style }: SearchComponentProps<T>) {
   const [isActive, setIsActive] = useState<boolean>(false)
 
   return (
-    <div>
+    <div className='custom_search inline'>
       {isLoading && <div className="spinner">Loading...</div>}
       {isError && <div className="error">Error : {error?.message}</div>}
       <input
         type="text"
+        name={inputName}
         value={searchItem}
         onChange={e => setSearchItem(e.target.value)}        
         onFocus={() => setIsActive(true)}

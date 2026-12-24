@@ -12,6 +12,7 @@ import CustomOnOffChip from "../../CustomDesignFeatures/CustomChips/CustomOnOffC
 import "../RecipeAdd/RecipeImport/RecipeImport.css";
 import CustomDeletableChip from "../../CustomDesignFeatures/CustomChips/CustomDeletableChip";
 import "./RecipeForm.css"
+import { MdAddCircleOutline } from "react-icons/md";
 
 function RecipeForm() {
   const navigate = useNavigate();
@@ -169,14 +170,13 @@ function RecipeForm() {
         </div>
       )}
       <form className="form" onSubmit={handleSubmit}>
-        <div>
-          <label>Name of the recipe:
-            <input type="text" name="name" id="name" key={`name-${useTranslation}`} defaultValue={recipe?.name || draftText?.name || ''} required />
-          </label>
-        </div>
-        <div>
-          <label>Source of the recipe:
+        <div className="recipe_form_line">
+          <label htmlFor="name">Name of the recipe:</label>
+          <input type="text" name="name" id="name" className="recipe_form_left_item" key={`name-${useTranslation}`} defaultValue={recipe?.name || draftText?.name || ''} required />
+          <label htmlFor="sourceSearch" >Source of the recipe:</label>
+          <div className="recipe_form_left_item inline">
             <CustomSearch 
+              inputName="sourceSearch"
               searchItem={searchedSource} 
               setSearchItem={setSearchedSource} 
               isLoading={isLoadingSourcesSearch} 
@@ -191,88 +191,80 @@ function RecipeForm() {
               resultsOnTop={true}
               hasOnePossibleSelection={true}
              />
-          </label>
+          </div>
+          <label htmlFor="status">Status:</label>
+          <select name="status" id="status" defaultValue={recipe?.status || "0"}>
+            <option value="0">To Try</option>
+            <option value="1">To Try Again</option>
+            <option value="2">OK</option>
+          </select>        
         </div>
-        <div>
-          <label>Instructions:
-            <textarea id="instructions" name="instructions" key={`instructions-${useTranslation}`} rows={draft ? 15 : 5} cols={draft ? 60 : 33} defaultValue={recipe?.instructions || draftText?.instructions || ''} />
+        <div className="recipe_form_line">
+          <label htmlFor="instructions">Instructions:
           </label>
+          <textarea id="instructions" name="instructions" className="recipe_form_left_item" key={`instructions-${useTranslation}`} rows={draft ? 15 : 5} cols={draft ? 60 : 33} defaultValue={recipe?.instructions || draftText?.instructions || ''} />
+          <label htmlFor="basePortions">Base Portions:</label>
+          <input type="number" name="basePortions" id="basePortions" defaultValue={recipe?.basePortions || draft?.basePortions || 4} />
         </div>
-        <div>
-          <label>Base Portions:
-            <input type="number" name="basePortions" id="basePortions" defaultValue={recipe?.basePortions || draft?.basePortions || 4} />
-          </label>
-        </div>
-        <div>
-          <label>Status:
-            <select name="status" id="status" defaultValue={recipe?.status || "0"}>
-              <option value="0">To Try</option>
-              <option value="1">To Try Again</option>
-              <option value="2">OK</option>
-            </select>
-          </label>
-        </div>
-        <div>
-          <label>Temperature (in celsius):
-            <input type="number" name="ovenTemperatureCelsius" id="ovenTemperatureCelsius" defaultValue={recipe?.ovenTemperatureCelsius || draft?.ovenTemperatureCelsius || ''} />
-          </label>
-          <label>Oven Mode:
+        <div className="recipe_form_line">
+          <label htmlFor="ovenTemperatureCelsius">Temperature (in celsius):</label>
+          <input type="number" name="ovenTemperatureCelsius" id="ovenTemperatureCelsius" className="recipe_form_left_item" defaultValue={recipe?.ovenTemperatureCelsius || draft?.ovenTemperatureCelsius || ''} />
+          <label htmlFor="ovenMode">Oven Mode:</label>
             <input type="text" name="ovenMode" id="ovenMode" key={`ovenMode-${useTranslation}`} defaultValue={recipe?.ovenMode || draftText?.ovenMode || ''} />
-          </label>
-          <label>Cooking Time (in minutes):
-            <input type="number" name="cookMinutes" id="cookMinutes" defaultValue={recipe?.cookMinutes || draft?.cookMinutes || ''} />
-          </label>
-          <label>Total Time (in minutes):
-            <input type="number" name="totalMinutes" id="totalMinutes" defaultValue={recipe?.totalMinutes || draft?.totalMinutes || ''} />
-          </label>
         </div>
-        <div>
-          <label>Ingredients:
-            <CustomSearch 
-              searchItem={searchedIngredient} 
-              setSearchItem={setSearchedIngredient} 
-              isLoading={isLoadingIngredientSearch} 
-              isError={isErrorIngredientSearch} 
-              error={errorIngredientSearch} 
-              searchResult={ingredientList} 
-              emptySearchMsg="No ingredients found"
-              onCreateItem={({searchItemID, searchItem}) => addIngredient({searchedIngredientID : searchItemID, searchedIngredient : searchItem})}
-              onSelectItem={({searchItemID, searchItem}) => addIngredient({searchedIngredientID : searchItemID, searchedIngredient : searchItem})} 
-              inputProps={{ name: "ingredient", id: "ingredient" }}
-              addOption={true}
-              resultsOnTop={true}
-             />
-            <ul className="vertical_chip_list">
-              {ingredients.map((ingredient, index) => (
-                <li key={ingredient.ingredient.name} className="ingredient_list_item">
-                  <CustomDeletableChip
-                    object={ingredient.ingredient}
-                    deleteAction={() => {
-                      setIngredients(ingredients.filter((ing) => ing.ingredient.name !== ingredient.ingredient.name))
-                    }}
-                    prefixObject={{
-                      quantity: ingredient.quantity,
-                      unit: ingredient.unit,
-                      index,
-                      onQuantityChange,
-                      onUnitChange,
-                    }}
-                    />
-                  {ingredient.ingredient.isNew && <span className="ingredient-new" title="Will be created as a new ingredient">new</span>}
-                  {importState && (ingredient.quantity || ingredient.ingredient.originalName || ingredient.ingredient.group) && (
-                    <span className="ingredient-detail">
-                      {[ingredient.quantity, ingredient.unit, ingredient.ingredient.originalName && `"${ingredient.ingredient.originalName}"`, ingredient.ingredient.group].filter(Boolean).join(" · ")}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </label>
+        <div className="recipe_form_line">
+          <label htmlFor="cookMinutes">Cooking Time (in minutes):</label>
+            <input type="number" name="cookMinutes" id="cookMinutes" className="recipe_form_left_item" defaultValue={recipe?.cookMinutes || draft?.cookMinutes || ''} />
+          <label htmlFor="totalMinutes">Total Time (in minutes):</label>
+            <input type="number" name="totalMinutes" id="totalMinutes" defaultValue={recipe?.totalMinutes || draft?.totalMinutes || ''} />
+        </div>
+        <div className="recipe_form_line">
+          <label htmlFor="ingredientSearch">Ingredients:</label>
+          <CustomSearch 
+            inputName="ingredientSearch"
+            searchItem={searchedIngredient} 
+            setSearchItem={setSearchedIngredient} 
+            isLoading={isLoadingIngredientSearch} 
+            isError={isErrorIngredientSearch} 
+            error={errorIngredientSearch} 
+            searchResult={ingredientList} 
+            emptySearchMsg="No ingredients found"
+            onCreateItem={({searchItemID, searchItem}) => addIngredient({searchedIngredientID : searchItemID, searchedIngredient : searchItem})}
+            onSelectItem={({searchItemID, searchItem}) => addIngredient({searchedIngredientID : searchItemID, searchedIngredient : searchItem})} 
+            inputProps={{ name: "ingredient", id: "ingredient" }}
+            addOption={true}
+            resultsOnTop={true}
+            />
+          <ul className="vertical_chip_list">
+            {ingredients.map((ingredient, index) => (
+              <li key={ingredient.ingredient.name} className="ingredient_list_item">
+                <CustomDeletableChip
+                  object={ingredient.ingredient}
+                  deleteAction={() => {
+                    setIngredients(ingredients.filter((ing) => ing.ingredient.name !== ingredient.ingredient.name))
+                  }}
+                  prefixObject={{
+                    quantity: ingredient.quantity,
+                    unit: ingredient.unit,
+                    index,
+                    onQuantityChange,
+                    onUnitChange,
+                  }}
+                  />
+                {ingredient.ingredient.isNew && <span className="ingredient-new" title="Will be created as a new ingredient">new</span>}
+                {importState && (ingredient.quantity || ingredient.ingredient.originalName || ingredient.ingredient.group) && (
+                  <span className="ingredient-detail">
+                    {[ingredient.quantity, ingredient.unit, ingredient.ingredient.originalName && `"${ingredient.ingredient.originalName}"`, ingredient.ingredient.group].filter(Boolean).join(" · ")}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
           <label className="hidden">Hidden ingredient list from importer:
             <input type="hidden" name="importedIngredients" value={recipe?.importedIngredients || draft?.importedIngredients || ""} />
           </label>
         </div>
-        <div>
+        <div className="recipe_form_line">
           <label>Categories:</label>
           {isLoadingExistingCategories && <div className="spinner">Loading...</div>}
           {isErrorExistingCategories && <div className="error">Error : {errorExistingCategories?.message}</div>}
@@ -286,11 +278,12 @@ function RecipeForm() {
               </li>
             ))}
           </ul>
-          <label> Add a new category ?
+          <div className="recipe_form_category_add">
+            <label htmlFor="categoryName"> Add a new category ?</label>
             <input 
               type="text" 
-              name="category_name" 
-              id="category_name" 
+              name="categoryName" 
+              id="categoryName" 
               value={newCategory}
               onChange={e => setNewCategory(e.target.value)}
               onKeyDown={e => {
@@ -303,24 +296,27 @@ function RecipeForm() {
               }}
             />
             <button 
-              type="button"   
+              type="button" 
+              className="button_naked"  
               onMouseDown={event => event.preventDefault()}
               onClick={() => {
                 if (newCategory.trim() !== '') {
                   addNewCategory(newCategory)
-                }                
+                }
               }}
             >
-              +
+              <MdAddCircleOutline size={"1.3rem"} />
             </button>
-          </label>
+          </div>
         </div>
-        <div>
-          <label>Comments:
-            <textarea id="comments" name="comments" key={`comments-${useTranslation}`}  rows={5} cols={33} defaultValue={recipe?.comments || draftText?.comments || ''} />
-          </label>
+        <div className="recipe_form_line">
+          <label htmlFor="comments">Comments:</label>
+          <textarea id="comments" name="comments" key={`comments-${useTranslation}`}  rows={5} cols={33} defaultValue={recipe?.comments || draftText?.comments || ''} />
         </div>
-        <button>{window.location.href.includes('edit') ? 'Update this recipe' : 'Add this recipe'}</button>
+        <button className="recipe_form_submit_button">
+          <MdAddCircleOutline size={"1.3rem"} />
+          {window.location.href.includes('edit') ? 'Update this recipe' : 'Add this recipe'}
+        </button>
       </form>
     </>
   )

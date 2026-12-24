@@ -35,7 +35,7 @@ export class ImporterController {
   }
 
   @Post('file')
-  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_UPLOAD_BYTES } }))
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_UPLOAD_BYTES }, defParamCharset: 'utf8' }))
   async fromFile(@UploadedFile() file: UploadedFileLike | undefined): Promise<ImportResult> {
     if (!file) throw new BadRequestException('Send the recipe as multipart field "file"');
     return this.importer.importFromFile(file);
