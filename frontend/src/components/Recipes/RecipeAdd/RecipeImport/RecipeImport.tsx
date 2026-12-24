@@ -43,7 +43,7 @@ function RecipeImport() {
     const state: ImportReviewState = {
       importDraft: draft,
       imported,
-      returnTo: result.recipes.length > 1 ? "/recipes/add" : "/",
+      returnTo: result.recipes.length > 1 ? "/recipes/add" : undefined,
     }
     navigate("/recipes/import/review", { state })
   }
@@ -52,31 +52,37 @@ function RecipeImport() {
   const totalCost = result?.usage.reduce((sum, u) => sum + (u.cost ?? 0), 0) ?? 0
 
   return (
-    <div className="recipe-import">
-      <form className="form" onSubmit={submitUrl}>
-        <label>
-          From a web page:
-          <input
-            type="url"
-            name="url"
-            placeholder="https://..."
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            disabled={busy}
-            required
-          />
-        </label>
-        <button disabled={busy || !url.trim()}>Import</button>
-      </form>
+    <div>
+      <div className="recipe-import">
+        <form className="form" onSubmit={submitUrl}>
+          <label className="title_label">
+            From a web page:
+            <div className="input_with_button">
+              <input
+                type="url"
+                name="url"
+                placeholder="https://..."
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                disabled={busy}
+                required
+              />
+              <button disabled={busy || !url.trim()}>Import</button>
+            </div>
+          </label>
+        </form>
 
-      <form className="form" onSubmit={submitFile}>
-        <label>
-          From a photo or PDF:
-          <input type="file" name="file" accept={ACCEPTED_FILES} onChange={onFileChange} disabled={busy} />
-        </label>
-        <button disabled={busy || !file || !!fileError}>Import</button>
-        {fileError && <div className="error">{fileError}</div>}
-      </form>
+        <form className="form" onSubmit={submitFile}>
+          <label className="title_label">
+            From a photo or PDF:
+            <div className="input_with_button">
+              <input type="file" name="file" accept={ACCEPTED_FILES} onChange={onFileChange} disabled={busy} />
+              <button disabled={busy || !file || !!fileError}>Import</button>
+            </div>
+          </label>
+          {fileError && <div className="error">{fileError}</div>}
+        </form>
+      </div>
 
       {busy && (
         <div className="spinner">Reading the recipe… this can take up to 30 seconds.</div>
@@ -109,7 +115,7 @@ function RecipeImport() {
                     {draft.basePortions && ` · for ${draft.basePortions}`}
                   </small>
                 </div>
-                <button type="button" onClick={() => review(index)}>Review</button>
+                <button className="import_results_review_button" type="button" onClick={() => review(index)}>Review & Add </button>
               </li>
             ))}
           </ul>

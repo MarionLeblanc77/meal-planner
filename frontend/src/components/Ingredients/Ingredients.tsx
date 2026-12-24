@@ -20,7 +20,7 @@ function Ingredients() {
   return (
     <>
       {isFetching && <span className="refetch-indicator">Mise à jour...</span>}
-      <table>
+      <table className="ingredients">
         <thead>
           <tr>
             <th scope="col">Name</th>

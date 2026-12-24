@@ -1,3 +1,20 @@
 .recipe_original_source {
   font-style: italic;
 }
+
+.recipe_body {
+  display: flex;
+  gap: 1em;
+}
+
+.recipe_body_ingredients {
+  min-width: 25%;
+}
+
+.recipe_body_ingredients_list {
+  text-align: left;
+}
+
+.recipe_categories {
+  justify-content: center;
+}

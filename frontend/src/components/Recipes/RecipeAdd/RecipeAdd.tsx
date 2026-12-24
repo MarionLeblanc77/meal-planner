@@ -6,10 +6,15 @@ function RecipeAdd() {
   return (
     <>
       <h1>Add a recipe</h1>
-      <h2>Import a recipe automatically</h2>
-      <RecipeImport/>
-      <h2>Add a recipe manually</h2>
-      <RecipeForm/>
+      <div className="section">
+        <h2>Import a recipe automatically</h2>
+        <RecipeImport/>
+      </div>
+      <h3> ------------------------------ OR ------------------------------ </h3>
+      <div className="section">
+        <h2>Add a recipe manually</h2>
+        <RecipeForm/>
+      </div>
     </>
   )
 }

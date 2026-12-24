@@ -1,7 +1,8 @@
+import { useState } from "react";
 import { MdCheck, MdClose, MdDeleteForever, MdEdit } from "react-icons/md";
 import { useCategories, useCreateOrEditCategory, useDeleteCategory } from "../../hooks/useCategories.js";
 import type { Category } from "../../types/category.js";
-import { useState } from "react";
+import "./Categories.css"
 
 function Categories() {
   const { data, isLoading, isError, error, isFetching } = useCategories()
@@ -18,7 +19,7 @@ function Categories() {
   return (
     <>
       {isFetching && <span className="refetch-indicator">Mise à jour...</span>}
-      <table>
+      <table className="categories">
         <thead>
           <tr>
             <th scope="col">Name</th>
@@ -76,13 +77,10 @@ function Categories() {
                 <button 
                   className={`button_naked ${category.id === onGoingEditingCategoryId ? "button_ongoing_ingredient" : ""}`}
                   type="button" 
-                  onClick={() => deleteCategory.mutate(category.id)}>
+                  onClick={() => deleteCategory.mutate(category.id)}
+                >
                   <MdDeleteForever size={"1.3rem"}/>
                 </button>
-              </td>
-              {/* TODO?: Make a unique delete button component if it makes sens visually */}
-              <td>
-                <button type="button" onClick={() => deleteCategory.mutate(category.id)}>X</button>
               </td>
             </tr>
           ))}

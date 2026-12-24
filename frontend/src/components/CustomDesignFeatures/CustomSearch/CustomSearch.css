@@ -1,5 +1,11 @@
+.custom_search {
+  position: relative;
+}
+
 .top{
   position: absolute;
+  left: 0;
+  top:1em;
   background-color: white;
   z-index: 1;
 }

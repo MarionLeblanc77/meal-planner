@@ -1,4 +1,25 @@
+.recipe_form_line {
+  margin-bottom: 1em;
+}
+
+.recipe_form_left_item {
+  margin-right: 2em;
+}
+
 .ingredient_list_item {
   display: flex;
   align-items: center;
+}
+
+.recipe_form_category_add {
+  display: inline-flex;
+  align-items: center;
+}
+
+.recipe_form_submit_button {
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin: auto;
 }

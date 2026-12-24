@@ -68,5 +68,5 @@ export interface ImportReviewState {
   importDraft: RecipeDraft
   imported: ImportedRecipe
   /** Where to go after saving (back to the import list when a page had several recipes). */
-  returnTo: string
+  returnTo: string | undefined
 }
