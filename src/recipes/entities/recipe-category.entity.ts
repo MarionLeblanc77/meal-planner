@@ -1,4 +1,4 @@
-import { Entity, Column, ManyToOne, PrimaryGeneratedColumn, type Relation, JoinColumn } from "typeorm"
+import { Entity, Column, ManyToOne, PrimaryGeneratedColumn, JoinColumn } from "typeorm"
 import { Recipe } from "./recipe.entity.js"
 import { Category } from "../../categories/entities/category.entity.js"
 

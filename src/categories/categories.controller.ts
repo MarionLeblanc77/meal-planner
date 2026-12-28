@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, NotFoundException } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, NotFoundException } from '@nestjs/common';
 import { CategoriesService } from './categories.service.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { PartialCategoryDto } from './dto/partial-category.dto.js';
@@ -36,7 +36,7 @@ export class CategoriesController {
   // TODO : see if it is interesting to use @Put instead of @Post if frontend updates to smt that can differentiate
   @Post(':id/edit')
   async update(@Param('id') id: number, @Body() updateCategoryDto: PartialCategoryDto): Promise<{ statusCode: number; url: string; }> {
-    this.categoriesService.update(id, updateCategoryDto);
+    await this.categoriesService.update(id, updateCategoryDto);
     return { statusCode: 301, url: '/categories/' + id }; 
   }
 

@@ -1,7 +1,7 @@
 import { skipToken, useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
 import { axiosInstance } from '../utils/axios'
 import type { Ingredient, IngredientInput } from '../types/ingredient';
-import type { ImportedOrNormalIngredientsListItem } from '../types/importer';
+import type { ImportedOrNormalIngredientsListItem } from '../types/ingredient';
 
 async function fetchIngredients(): Promise<Ingredient[]> {
   const result = await axiosInstance.get("http://[::1]:3000/ingredients/");
@@ -12,20 +12,6 @@ export function useIngredients() {
   return useQuery({
     queryKey: ['ingredients'],
     queryFn: fetchIngredients,
-    staleTime: 1000 * 60 * 2,
-    select: (data) => data
-  })
-}
-
-async function fetchTop10NotSelectedIngredients(ingredients: ImportedOrNormalIngredientsListItem[]): Promise<Ingredient[]> {
-  const result = await axiosInstance.post("http://[::1]:3000/ingredients/search/top10-not-selected", ingredients);
-  return result.data;
-}
-
-export function useTop10NotSelectedIngredients(ingredients: ImportedOrNormalIngredientsListItem[] | undefined) {
-  return useQuery({
-    queryKey: ['search', 'ingredients', 'top10-not-selected'],
-    queryFn: () => fetchTop10NotSelectedIngredients(ingredients || []),
     staleTime: 1000 * 60 * 2,
     select: (data) => data
   })
@@ -43,6 +29,11 @@ export function useIngredient(id: number | undefined) {
     staleTime: 1000 * 60 * 2,
     select: (data) => data
   })
+}
+
+async function fetchTop10NotSelectedIngredients(ingredients: ImportedOrNormalIngredientsListItem[]): Promise<Ingredient[]> {
+  const result = await axiosInstance.post("http://[::1]:3000/ingredients/search/top10-not-selected", ingredients);
+  return result.data;
 }
 
 async function searchIngredients(searchInput: IngredientInput, ingredients: ImportedOrNormalIngredientsListItem[] | undefined): Promise<Ingredient[]> {

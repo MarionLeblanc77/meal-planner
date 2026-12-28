@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom";
 import { useSearchRecipes } from "../../../hooks/useRecipes";
-import type { Ingredient } from "../../../types/ingredient";
+import type { ImportedOrNormalIngredientsListItem } from "../../../types/ingredient";
 import CustomSearch from "../../CustomDesignFeatures/CustomSearch/CustomSearch"
 import CustomSwitch from "../../CustomDesignFeatures/CustomSwitch/CustomSwitch";
 import { useSearchIngredients } from "../../../hooks/useIngredients";
@@ -15,7 +15,7 @@ function RecipeSearch() {
   const navigate = useNavigate();
 
   const [ingredientChecked, setIngredientChecked] = useState<boolean>(false);
-  const [searchedIngredientsList, setSearchedIngredientsList] = useState<Ingredient[]>([])
+  const [searchedIngredientsList, setSearchedIngredientsList] = useState<ImportedOrNormalIngredientsListItem[]>([])
   const [categoryChecked, setCategoryChecked] = useState<boolean>(false);
   const [searchedCategoriesList, setSearchedCategoriesList] = useState<Category[]>([])
   const [seasonalityChecked, setSeasonalityChecked] = useState<boolean>(false);   
@@ -28,7 +28,7 @@ function RecipeSearch() {
     error: errorRecipeSearch 
   } = useSearchRecipes(
     { name: searchRecipe.trim().toLowerCase(), 
-      ingredientIds: searchedIngredientsList.map((ingredient) => ingredient?.id).filter((id): id is number => !!id),
+      ingredientIds: searchedIngredientsList.map((ingredient) => ingredient?.ingredient.id).filter((id): id is number => !!id),
       hasAllIngredients: ingredientChecked,
       categoryIds: searchedCategoriesList.map((category) => category?.id).filter((id): id is number => !!id),
       hasAllCategories: categoryChecked,
@@ -53,6 +53,7 @@ function RecipeSearch() {
           <div id="recipe_search_criteria_ingredients" className="recipe_search_criteria_item">
             <h3>With this/those ingredient(s):</h3>
             <CustomSearch 
+              inputName="searchIngredient"
               searchItem={searchIngredient} 
               setSearchItem={setSearchIngredient} 
               isLoading={isLoadingIngredientSearch}
@@ -60,7 +61,7 @@ function RecipeSearch() {
               error={errorIngredientSearch} 
               searchResult={ingredients} 
               emptySearchMsg="No ingredients found" 
-              onSelectItem={({searchItemID, searchItem}) => {setSearchedIngredientsList([...searchedIngredientsList, {name: searchItem, id: searchItemID}])}} 
+              onSelectItem={({searchItemID, searchItem}) => {setSearchedIngredientsList([...searchedIngredientsList, {ingredient : {name: searchItem, id: searchItemID}, quantity: 0, unit: ""}])}} 
               inputProps={{ name: "ingredient", id: "ingredient" }}
               resultsOnTop={true}
               style='select'
@@ -73,10 +74,10 @@ function RecipeSearch() {
             />
             <ul id="recipe_search_criteria_ingredients_list" className="chip_list">
               {searchedIngredientsList.map((ingredient) => (
-                <li key={ingredient.id}>
+                <li key={ingredient.ingredient.id}>
                   <CustomDeletableChip
-                    object={ingredient}
-                    deleteAction={() => setSearchedIngredientsList(searchedIngredientsList.filter((i) => i.id !== ingredient.id))}   
+                    object={{name: ingredient.ingredient.name, id: ingredient.ingredient.id}}
+                    deleteAction={() => setSearchedIngredientsList(searchedIngredientsList.filter((i) => i.ingredient.id !== ingredient.ingredient.id))}   
                     />                 
                 </li>
               ))}
@@ -114,6 +115,7 @@ function RecipeSearch() {
         </div>
         <div id="recipe_search_results">
           <CustomSearch 
+            inputName="searchRecipe"
             searchItem={searchRecipe} 
             setSearchItem={setSearchRecipe} 
             isLoading={isLoadingRecipeSearch} 

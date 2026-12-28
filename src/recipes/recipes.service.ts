@@ -127,7 +127,7 @@ export class RecipesService {
             .innerJoin('matchedRecipe.ingredients', 'recipe_to_ingredient', 'matchedIngredient')
             .where('matchedIngredient.ingredient_id IN (:...ingredientIds)')
             .groupBy('matchedRecipe.id')
-            .having('COUNT(DISTINCT matchedIngredient.id) = :ingredientCount')
+            .having('COUNT(DISTINCT matchedIngredient.ingredient_id) = :ingredientCount')
             .getQuery();
 
           return `recipe.id IN ${matchingRecipes}`;

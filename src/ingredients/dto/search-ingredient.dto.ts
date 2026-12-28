@@ -1,4 +1,4 @@
-import { IsArray, IsBoolean, IsInt, IsOptional, IsString, Length } from 'class-validator';
+import { IsArray, IsInt, IsOptional, IsString, Length } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class SearchIngredientDto  {
