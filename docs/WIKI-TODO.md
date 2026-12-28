@@ -4,8 +4,7 @@
 
 ## Diverse Design / Features
 
-- (2) Add user system
-- (3) Improve look of recipe and form to be more readable
+- (1) Add user system
 - Think about exclusion on the filters (at least ingredient)
 - Last added, last seen and top used the past rolling 6 months on the meal planning page
 - Equipement options in search ?
