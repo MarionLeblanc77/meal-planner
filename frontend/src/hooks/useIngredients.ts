@@ -4,7 +4,7 @@ import type { Ingredient, IngredientInput } from '../types/ingredient';
 import type { ImportedOrNormalIngredientsListItem } from '../types/ingredient';
 
 async function fetchIngredients(): Promise<Ingredient[]> {
-  const result = await axiosInstance.get("http://[::1]:3000/ingredients/");
+  const result = await axiosInstance.get("http://localhost:3000/ingredients/");
   return result.data;
 }
 
@@ -18,7 +18,7 @@ export function useIngredients() {
 }
 
 async function fetchIngredient(id: number): Promise<Ingredient> {
-  const result = await axiosInstance.get(`http://[::1]:3000/ingredients/${id}`);
+  const result = await axiosInstance.get(`http://localhost:3000/ingredients/${id}`);
   return result.data;
 }
 
@@ -32,12 +32,12 @@ export function useIngredient(id: number | undefined) {
 }
 
 async function fetchTop10NotSelectedIngredients(ingredients: ImportedOrNormalIngredientsListItem[]): Promise<Ingredient[]> {
-  const result = await axiosInstance.post("http://[::1]:3000/ingredients/search/top10-not-selected", ingredients);
+  const result = await axiosInstance.post("http://localhost:3000/ingredients/search/top10-not-selected", ingredients);
   return result.data;
 }
 
 async function searchIngredients(searchInput: IngredientInput, ingredients: ImportedOrNormalIngredientsListItem[] | undefined): Promise<Ingredient[]> {
-  const result = await axiosInstance.post("http://[::1]:3000/ingredients/search", { name: searchInput.name, ingredients: ingredients?.map((ingredient) => ingredient.ingredient.id) });
+  const result = await axiosInstance.post("http://localhost:3000/ingredients/search", { name: searchInput.name, ingredients: ingredients?.map((ingredient) => ingredient.ingredient.id) });
   return result.data;
 }
 
@@ -51,7 +51,7 @@ export function useSearchIngredients(searchInput: IngredientInput | undefined, i
 }
 
 async function createOrEditIngredient(id: number | undefined, ingredientData: IngredientInput): Promise<Ingredient> {
-  const result = await axiosInstance.post(`http://[::1]:3000/ingredients/${id ? id + '/edit' : ''}`, ingredientData);
+  const result = await axiosInstance.post(`http://localhost:3000/ingredients/${id ? id + '/edit' : ''}`, ingredientData);
   return result.data;
 }
 
@@ -70,7 +70,7 @@ export function useCreateOrEditIngredient() {
 }
 
 async function deleteIngredient(id: number): Promise<void> {
-  await axiosInstance.delete(`http://[::1]:3000/ingredients/${id}/delete`);
+  await axiosInstance.delete(`http://localhost:3000/ingredients/${id}/delete`);
 }
 
 export function useDeleteIngredient() {

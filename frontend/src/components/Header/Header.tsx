@@ -1,7 +1,10 @@
 import { NavLink } from "react-router-dom";
 import './Header.css'
+import { useAuth } from "../../hooks/useAuth";
 
 export default function Header() {
+  const auth = useAuth();
+  
   return (
     <div className="header">
       <NavLink
@@ -36,6 +39,9 @@ export default function Header() {
       >
         Categories list
       </NavLink>
+      <button onClick={() => auth.logOut()} className="btn-submit">
+          logout
+      </button>
     </div>
   );
 }
