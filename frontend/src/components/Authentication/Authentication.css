@@ -63,10 +63,30 @@
 }
 
 .tab-panel-button {
-  margin-top: 1rem;
+  margin: 1rem auto;
 }  
 
 .password-recovery {
   font-size: 0.75rem;
+}
+
+.remember-me {
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  color: rgba(0, 0, 0, 0.74);
+}
+
+.login, .register {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.login label, .register label{
+  margin: 0.5rem auto 0.2rem;
 }
 

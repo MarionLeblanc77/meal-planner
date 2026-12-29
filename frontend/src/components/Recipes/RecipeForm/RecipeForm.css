@@ -18,8 +18,5 @@
 
 .recipe_form_submit_button {
   font-weight: bold;
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
   margin: auto;
 }

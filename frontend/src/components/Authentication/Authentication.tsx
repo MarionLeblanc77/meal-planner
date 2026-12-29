@@ -3,6 +3,7 @@ import Login from "../Login/Login";
 import Register from "../Register/Register";
 import { useAuth } from "../../hooks/useAuth";
 import './Authentication.css'
+import { MdLogin } from "react-icons/md";
 
 function Authentication() {
   const [isRememberMe, setIsRememberMe] = useState<boolean>(false);
@@ -77,47 +78,47 @@ function Authentication() {
   };
 
   return (
-    <div className="home">
-      <div className="tabs-container">
-        <div className="tabs-header">
-          {tabs.map((tab) => (
-            <button
-              key={`tab-header-${tab.id}`}
-              role="tab"
-              type="button"
-              tabIndex={0}
-              aria-controls={`tabpanel-${tab.id}`}
-              className={`tab-header ${activeTab !== tab.id ? "inactive" : ""}`}
-              onClick={() => handleTabClick(tab.id)}
-            >
-              {tab.title}
-            </button>
-          ))}
-        </div>
-        <div className="tabs-content">
-          {tabs.map((tab) => (
-            <div
-              key={`tab-content-${tab.id}`}
-              role="tabpanel"
-              aria-labelledby={`tab-${tab.id}`}
-              className={`tab-panel ${activeTab === tab.id ? "active" : ""}`}
-            >
-              <form onSubmit={tab.action}>
-                <p className="tab-panel-mandatory-fields">
-                  Mandatory fields are followed by a
-                  <span aria-label="required"> *</span>
-                </p>
-                {tab.content.fields}
-                <button
-                  className="tab-panel-button button-volume"
-                  type="submit"
-                >
-                  {tab.content.buttonLabel}
-                </button>
-              </form>
-            </div>
-          ))}
-        </div>
+    <div className="tabs-container">
+      <div className="tabs-header">
+        {tabs.map((tab) => (
+          <button
+            key={`tab-header-${tab.id}`}
+            role="tab"
+            type="button"
+            tabIndex={0}
+            aria-controls={`tabpanel-${tab.id}`}
+            className={`tab-header ${activeTab !== tab.id ? "inactive" : ""}`}
+            onClick={() => handleTabClick(tab.id)}
+          >
+            {tab.title}
+          </button>
+        ))}
+      </div>
+      <div className="tabs-content">
+        {tabs.map((tab) => (
+          <div
+            key={`tab-content-${tab.id}`}
+            role="tabpanel"
+            aria-labelledby={`tab-${tab.id}`}
+            className={`tab-panel ${activeTab === tab.id ? "active" : ""}`}
+          >
+            <form onSubmit={tab.action}>
+              <p className="tab-panel-mandatory-fields">
+                Mandatory fields are followed by a
+                <span aria-label="required"> *</span>
+              </p>
+              {tab.content.fields}
+              <button
+                className="tab-panel-button button_icon"
+                type="submit"
+              >
+                <MdLogin size={"1.3rem"} />
+
+                {tab.content.buttonLabel}
+              </button>
+            </form>
+          </div>
+        ))}
       </div>
     </div>
   );

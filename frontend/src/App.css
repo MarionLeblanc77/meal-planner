@@ -73,11 +73,6 @@ textarea {
    gap: 0.5rem;
 }
 
-.button_naked{
-  border: none;
-  background-color: transparent;
-}
-
 svg {
   vertical-align: middle;
 }
@@ -106,8 +101,23 @@ svg {
   margin-right: 1.5rem;
 }
 
+button {
+  cursor: pointer;
+}
+
+.button_naked{
+  border: none;
+  background-color: transparent;
+}
+
 .button_ongoing{
   display: none;
+}
+
+.button_icon{
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
 }
 
 .inline {
