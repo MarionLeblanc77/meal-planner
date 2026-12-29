@@ -9,8 +9,18 @@ import Categories from "./components/Categories/Categories";
 import Authentication from "./components/Authentication/Authentication";
 import PrivateRoute from "./components/Authentication/PrivateRoute";
 import PrivateLayout from "./components/Authentication/PrivateLayout";
+import { useEffect } from "react";
+import { useAuth } from "./hooks/useAuth";
 
 function App() {
+  const auth = useAuth();
+  
+  useEffect(() => {
+    const rememberMe = localStorage.getItem("rememberMe");
+    if (rememberMe === "true") {
+      auth.checkUserAction();
+    }
+  }, []);
   return (
     <>
       <Routes>

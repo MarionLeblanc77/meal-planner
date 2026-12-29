@@ -49,6 +49,12 @@ const AuthProvider = ({ children } : { children : React.JSX.Element }) => {
     }
   };
 
+  const checkUserAction = async () => {
+    const result = await axiosInstance.get("/auth/user_check");
+    setUser(result.data.userEmail);
+    navigate("/");
+  }
+
   const logOut = () => {
     setAccessToken(null);
     setUser(null);
@@ -57,7 +63,7 @@ const AuthProvider = ({ children } : { children : React.JSX.Element }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loginAction, registerAction, logOut }}> 
+    <AuthContext.Provider value={{ user, loginAction, registerAction, logOut, checkUserAction }}> 
       { children } 
     </AuthContext.Provider>
   );

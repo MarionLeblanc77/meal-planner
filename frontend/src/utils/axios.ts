@@ -59,7 +59,7 @@ axiosInstance.interceptors.response.use(
     if (
       error.response?.status === 401 &&
       !originalRequest.isRetry &&
-      !originalRequest.url?.includes("/auth/refresh-token")
+      !originalRequest.url?.includes("/auth/refresh_token")
     ) {
       
       if (isRefreshing) {
@@ -82,7 +82,7 @@ axiosInstance.interceptors.response.use(
       isRefreshing = true;
 
       try {        
-        const response = await axiosInstance.get("/auth/refresh-token");
+        const response = await axiosInstance.get("/auth/refresh_token");
         setAccessToken(response.data.accessToken);
         processQueue(null);
         return await axiosInstance(originalRequest);

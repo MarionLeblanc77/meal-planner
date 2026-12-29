@@ -4,14 +4,15 @@ import { AuthService } from './auth.service.js';
 import { SkipAuth } from '../constants.js';
 import type { Response } from 'express';
 import { CreateUserDto } from '../users/dto/create-user.dto.js';
+import { JwtAuthGuard } from './jwt-auth.guard.js';
 
-@SkipAuth()
 @Controller('auth')
 export class AuthController {
   constructor(
     private authService: AuthService,
   ) {}
 
+  @SkipAuth()
   @UseGuards(LocalAuthGuard)
   @Post('login')
   async login(
@@ -29,6 +30,7 @@ export class AuthController {
     return { access_token: tokens.access_token, userEmail: req.user.email}
   }
 
+  @SkipAuth()
   @Post('register')
   async register(
     @Body() body: CreateUserDto, 
@@ -54,7 +56,8 @@ export class AuthController {
     );
   }
 
-  @Get('refresh-token')
+  @SkipAuth()
+  @Get('refresh_token')
   async refreshToken(
     @Cookies('refresh_token') refreshToken : string | undefined,
     @Res({ passthrough: true }) res: Response
@@ -72,5 +75,17 @@ export class AuthController {
     });
 
     return { access_token: tokens.access_token };
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('user_check')
+  async userCheck(
+    @Request() req: any,
+    @Res({ passthrough: true }) res: Response
+  ) {
+    if (!req.user) {
+      throw new UnauthorizedException();
+    }
+    return { userEmail: req.user.email}
   }
 }
