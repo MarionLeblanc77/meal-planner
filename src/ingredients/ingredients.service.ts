@@ -24,7 +24,6 @@ export class IngredientsService {
   }
 
   async findAll(userId: number): Promise<Ingredient[]> {
-    console.log(userId)
     return await this.ingredientRepository.find({
       where: { user: { id: userId }},
       order: {

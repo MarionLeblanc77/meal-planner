@@ -4,7 +4,7 @@
 
 ## Diverse Design / Features
 
-- (1) Add user system
+- (1) Add user mailer retrieving password and checking email exist
 - Think about exclusion on the filters (at least ingredient)
 - Last added, last seen and top used the past rolling 6 months on the meal planning page
 - Equipement options in search ?
