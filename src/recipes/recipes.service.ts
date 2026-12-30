@@ -8,6 +8,7 @@ import { PartialRecipeDto } from './dto/partial-recipe.dto.js';
 import { SearchRecipeDto } from './dto/search-recipe.dto.js';
 import { RecipeToIngredient } from './entities/recipe-ingredient.entity.js';
 import { Ingredient } from '../ingredients/entities/ingredient.entity.js';
+import { Category } from '../categories/entities/category.entity.js';
 
 @Injectable()
 export class RecipesService {
@@ -16,23 +17,31 @@ export class RecipesService {
     private readonly recipeRepository: Repository<Recipe>,
   ) {}
 
-  async create(createRecipeDto: CreateRecipeDto): Promise<Recipe> {
-    const { ingredients, ...recipeFields } = createRecipeDto;
+  async create(createRecipeDto: CreateRecipeDto, userId: number): Promise<Recipe> {
+    const { ingredients, categories, ...recipeFields } = createRecipeDto;
 
     const result = await this.recipeRepository.manager.transaction(async (manager) => {
       const recipeRepository = manager.getRepository(Recipe);
       const recipeToIngredientRepository = manager.getRepository(RecipeToIngredient);
       const ingredientRepository = manager.getRepository(Ingredient);
+      const categoryRepository = manager.getRepository(Category);
 
-      const recipe = await recipeRepository.save(recipeFields);
+      const recipe = await recipeRepository.save(
+
+        recipeRepository.create({
+          ...recipeFields,
+          user: { id: userId}
+        })
+      );
 
       const recipeIngredients = await Promise.all(
-        ingredients.map(async (item) => {
+        (ingredients ?? []).map(async (item) => {
           let ingredient: Ingredient | null = null;
 
           if (item.ingredient.id) {
             ingredient = await ingredientRepository.findOneBy({
               id: item.ingredient.id,
+              user: { id: userId }
             });
 
             if (!ingredient) {
@@ -49,13 +58,14 @@ export class RecipesService {
               );
             }
 
-            ingredient = await ingredientRepository.findOneBy({ name });
+            ingredient = await ingredientRepository.findOneBy({ name, user: { id: userId } });
 
             if (!ingredient) {
               ingredient = await ingredientRepository.save(
                 ingredientRepository.create({
                   name,
                   onSeason: item.ingredient.onSeason ?? true,
+                  user: { id: userId }
                 }),
               );
             }
@@ -70,30 +80,57 @@ export class RecipesService {
         }),
       );
 
+      const recipeCategories = await Promise.all(
+        (categories ?? []).map(async (item) => {
+          const name = item.name?.trim();
+          if (!name) {
+            throw new BadRequestException('Each recipe category needs a name');
+          }
+          const existingCategory = await categoryRepository.findOneBy({
+            // TODO? : find a way to search with id ?
+            name,
+            user: { id: userId }
+          });
+
+          return existingCategory ?? categoryRepository.save(
+            categoryRepository.create({
+              name,
+              user: { id: userId }
+            }),
+          );
+        })
+      );
+
+      recipe.categories = recipeCategories;
+      await recipeRepository.save(recipe);
       await recipeToIngredientRepository.save(recipeIngredients);
+
       return recipe
     });
 
     return result
   }
 
-  async findAll(): Promise<Recipe[]> {
+  async findAll(userId: number): Promise<Recipe[]> {
     return await this.recipeRepository.find({
+      where: { user: { id: userId } },
       order: {
         name: 'ASC',
       },
     });
   }
   
-  async search(searchRecipeDto: SearchRecipeDto): Promise<Recipe[]> {
+  async search(searchRecipeDto: SearchRecipeDto, userId: number): Promise<Recipe[]> {
     const query = this.recipeRepository
       .createQueryBuilder('recipe')
       .leftJoinAndSelect('recipe.ingredients', 'recipe_to_ingredient')
-      .leftJoinAndSelect('recipe.categories', 'category');
+      .leftJoinAndSelect('recipe.categories', 'category')
+      .innerJoinAndSelect('recipe.user', 'user')
+      .andWhere("user.id = :userId", { userId });
 
     const name = searchRecipeDto.name;
     if (name && name.trim() !== '') {
-      query.where({ name: ILike(`%${name}%`) });
+      query.andWhere({ name: ILike(`%${name}%`) });
     }
 
     const seasonality = searchRecipeDto.seasonality;
@@ -105,7 +142,7 @@ export class RecipesService {
             .from(Recipe, 'matchedRecipe')
             .innerJoin('matchedRecipe.ingredients', 'recipe_to_ingredient')
             .innerJoin('recipe_to_ingredient.ingredient', 'matchedIngredient')
-            .where('matchedRecipe.id = recipe.id')
+            .andWhere('matchedRecipe.id = recipe.id')
             .andWhere('matchedIngredient.onSeason = false')
             .getQuery();
 
@@ -125,7 +162,7 @@ export class RecipesService {
             .select('matchedRecipe.id')
             .from(Recipe, 'matchedRecipe')
             .innerJoin('matchedRecipe.ingredients', 'recipe_to_ingredient', 'matchedIngredient')
-            .where('matchedIngredient.ingredient_id IN (:...ingredientIds)')
+            .andWhere('matchedIngredient.ingredient_id IN (:...ingredientIds)')
             .groupBy('matchedRecipe.id')
             .having('COUNT(DISTINCT matchedIngredient.ingredient_id) = :ingredientCount')
             .getQuery();
@@ -151,7 +188,7 @@ export class RecipesService {
             .select('matchedRecipe.id')
             .from(Recipe, 'matchedRecipe')
             .innerJoin('matchedRecipe.categories', 'matchedCategory')
-            .where('matchedCategory.id IN (:...categoryIds)')
+            .andWhere('matchedCategory.id IN (:...categoryIds)')
             .groupBy('matchedRecipe.id')
             .having('COUNT(DISTINCT matchedCategory.id) = :categoryCount')
             .getQuery();
@@ -168,25 +205,28 @@ export class RecipesService {
     return query.getMany();
   }
 
-  async findOne(id: number): Promise<Recipe | null> {
+  async findOne(id: number, userId: number): Promise<Recipe | null> {
     return await this.recipeRepository.findOne({
-      where: { id },
+      where:{ 
+        id ,
+        user: { id: userId }
+      },
       relations: { 
         ingredients: { ingredient: true }, 
         categories: true },
     });
   }
 
-  async update(id: number, updateRecipeDto: PartialRecipeDto): Promise<Recipe> {
-    const { ingredients, ...recipeFields } = updateRecipeDto;
+  async update(id: number, updateRecipeDto: PartialRecipeDto, userId: number): Promise<Recipe> {
+    const { ingredients, categories, ...recipeFields } = updateRecipeDto;
 
     const result = await this.recipeRepository.manager.transaction(async (manager) => {
       const recipeRepository = manager.getRepository(Recipe);
       const ingredientRepository = manager.getRepository(Ingredient);
-      const recipeToIngredientRepository =
-        manager.getRepository(RecipeToIngredient);
+      const recipeToIngredientRepository = manager.getRepository(RecipeToIngredient);
+      const categoryRepository = manager.getRepository(Category);
 
-      const recipe = await recipeRepository.findOneBy({ id });
+      const recipe = await recipeRepository.findOneBy({ id, user: { id: userId } });
 
       if (!recipe) {
         throw new NotFoundException(`Recipe ${id} not found`);
@@ -194,7 +234,35 @@ export class RecipesService {
 
       Object.assign(recipe, recipeFields);
 
-      await recipeRepository.save(recipe);
+      if (categories !== undefined) {
+        const recipeCategories = await Promise.all(
+          (categories).map(async (item) => {
+            const name = item.name?.trim();
+            if (!name) {
+              throw new BadRequestException('Each recipe category needs a name');
+            }
+            const existingCategory = await categoryRepository.findOneBy({
+              // TODO? : find a way to search with id ?
+              name,
+              user: { id: userId }
+            });
+
+            return existingCategory ?? categoryRepository.save(
+              categoryRepository.create({
+                name,
+                user: { id: userId }
+              }),
+            );
+          })
+        );
+        recipe.categories = recipeCategories;
+      }
+
+      await recipeRepository.save((
+        recipeRepository.create({
+          ...recipe,
+          user: { id: userId }
+        })));
 
       if (ingredients !== undefined) {
         await recipeToIngredientRepository.delete({
@@ -209,6 +277,7 @@ export class RecipesService {
           if (item.ingredient?.id) {
             ingredientEntity = await ingredientRepository.findOneBy({
               id: item.ingredient.id,
+              user: { id: userId }
             });
 
             if (!ingredientEntity) {
@@ -225,13 +294,14 @@ export class RecipesService {
               );
             }
 
-            ingredientEntity = await ingredientRepository.findOneBy({ name });
+            ingredientEntity = await ingredientRepository.findOneBy({ name, user: { id: userId }});
 
             if (!ingredientEntity) {
               ingredientEntity = await ingredientRepository.save(
                 ingredientRepository.create({
                   name,
                   onSeason: item.ingredient?.onSeason ?? true,
+                  user: { id: userId }
                 }),
               );
             }
@@ -257,26 +327,30 @@ export class RecipesService {
     return result
   }
 
-  async remove(id: number): Promise<void> {
-    await this.recipeRepository.delete(id);
+  async remove(id: number, userId: number): Promise<void> {
+    await this.recipeRepository.delete({ id, user: { id: userId }});
   }
 
-  async searchSources(searchInput: string): Promise<{ name: string }[]> {
+  async searchSources(searchInput: string, userId: number): Promise<{ name: string }[]> {
     const query = this.recipeRepository
       .createQueryBuilder('recipe')
+      .innerJoinAndSelect('recipe.user', 'user')
+      .andWhere("user.id = :userId", { userId })
       .select('recipe.originalSource', 'name')
-      .where('recipe.originalSource like :name')
+      .andWhere('recipe.originalSource like :name')
       .groupBy('recipe.originalSource')
       .setParameter('name', `%${searchInput}%`);
     return await query.getRawMany();
   }
 
-  async findTop10Sources(): Promise<{ name: string }[]> {
+  async findTop10Sources(userId: number): Promise<{ name: string }[]> {
     const query = this.recipeRepository
       .createQueryBuilder('recipe')
+      .innerJoinAndSelect('recipe.user', 'user')
+      .andWhere("user.id = :userId", { userId })
       .select('recipe.originalSource', 'name')
       .addSelect('COUNT(recipe.id)', 'sourceCount')
-      .where('recipe.originalSource IS NOT NULL')
+      .andWhere('recipe.originalSource IS NOT NULL')
       .groupBy('recipe.originalSource')
       .orderBy('sourceCount', 'DESC')
       .limit(10)

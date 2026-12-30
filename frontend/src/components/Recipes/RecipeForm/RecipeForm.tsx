@@ -313,7 +313,7 @@ function RecipeForm() {
           <label htmlFor="comments">Comments:</label>
           <textarea id="comments" name="comments" key={`comments-${useTranslation}`}  rows={5} cols={33} defaultValue={recipe?.comments || draftText?.comments || ''} />
         </div>
-        <button className="recipe_form_submit_button">
+        <button className="recipe_form_submit_button button_icon">
           <MdAddCircleOutline size={"1.3rem"} />
           {window.location.href.includes('edit') ? 'Update this recipe' : 'Add this recipe'}
         </button>

@@ -8,7 +8,6 @@ import "reflect-metadata";
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
-    cors: true,
     abortOnError: false,
     routeConflictPolicy: { duplicate: 'warn', shadow: 'warn' },
     routeResolutionStrategy: 'specificity',
@@ -18,7 +17,12 @@ async function bootstrap() {
   app.useStaticAssets(join(import.meta.dirname, '..', 'public'));
   app.setBaseViewsDir(join(import.meta.dirname, '..', 'views'));
   app.useGlobalPipes(new ValidationPipe({ transform: true }));
-  
+
+  app.enableCors({
+    origin: ['http://localhost:5173'],
+    credentials: true
+  });
+
   await app.listen(process.env.PORT ?? 3000);
   console.log(`Application is running on: ${await app.getUrl()}`);
 }
