@@ -23,7 +23,7 @@
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "importer:eval": "nest build && node dist/importer/eval/run-eval.js",
-    "typeorm": "typeorm-ts-node-commonjs"
+    "typeorm": "typeorm-ts-node-esm"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
@@ -35,6 +35,7 @@
     "@openrouter/sdk": "^1.5.40",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
+    "dotenv": "^18.0.10",
     "mysql2": "^3.24.4",
     "react-icons": "^5.7.0",
     "reflect-metadata": "^0.2.2",
