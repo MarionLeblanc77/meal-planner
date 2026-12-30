@@ -8,6 +8,7 @@
   "type": "module",
   "scripts": {
     "launch:dev": " docker compose up -d && start \"Backend\" cmd /k \"npm run start:dev\" && start \"Frontend\" cmd /k \"cd /d frontend && npm run dev\"",
+    "launch": " docker compose up -d && start \"Backend\" cmd /k \"node dist/main.js\" && start \"Frontend\" cmd /k \"cd /d frontend && npm run\"",
     "build": "nest build",
     "deploy": "nest deploy",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
