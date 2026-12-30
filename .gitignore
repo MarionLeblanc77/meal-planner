@@ -46,6 +46,9 @@ lerna-debug.log*
 .env.local
 .env.prod
 
+# Config for front
+/frontend/public/config.js
+
 # temp directory
 .temp
 .tmp
