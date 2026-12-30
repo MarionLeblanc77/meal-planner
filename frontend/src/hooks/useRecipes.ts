@@ -3,7 +3,7 @@ import { axiosInstance } from '../utils/axios'
 import type { Recipe, RecipeInput } from '../types/recipe';
 
 async function fetchRecipes(): Promise<Recipe[]> {
-  const result = await axiosInstance.get("http://[::1]:3000/recipes/");
+  const result = await axiosInstance.get("recipes/");
   return result.data;
 }
 
@@ -17,7 +17,7 @@ export function useRecipes() {
 }
 
 async function fetchRecipe(id: number): Promise<Recipe> {
-  const result = await axiosInstance.get(`http://[::1]:3000/recipes/${id}`);
+  const result = await axiosInstance.get(`recipes/${id}`);
   return result.data;
 }
 
@@ -31,7 +31,7 @@ export function useRecipe(id: number | undefined) {
 }
 
 async function searchRecipes(searchInput: RecipeInput): Promise<Recipe[]> {
-  const result = await axiosInstance.post("http://[::1]:3000/recipes/search", searchInput);
+  const result = await axiosInstance.post("recipes/search", searchInput);
   return result.data;
 }
 
@@ -48,7 +48,7 @@ export function useSearchRecipes(searchInput: RecipeInput | undefined) {
 }
 
 async function createOrEditRecipe(id: number | undefined, recipeData: RecipeInput): Promise<Recipe['id']> {
-  const result = await axiosInstance.post(`http://[::1]:3000/recipes/${id ? id + '/edit' : ''}`, recipeData);
+  const result = await axiosInstance.post(`recipes/${id ? id + '/edit' : ''}`, recipeData);
   return result.data;
 }
 
@@ -67,7 +67,7 @@ export function useCreateOrEditRecipe(id: number | undefined) {
 }
 
 async function deleteRecipe(id: number): Promise<void> {
-  await axiosInstance.delete(`http://[::1]:3000/recipes/${id}/delete`);
+  await axiosInstance.delete(`recipes/${id}/delete`);
 }
 
 export function useDeleteRecipe() {
@@ -85,7 +85,7 @@ export function useDeleteRecipe() {
 }
 
 async function deleteIngredientFromRecipe(recipeId: number, ingredientId: number): Promise<void> {
-  await axiosInstance.delete(`http://[::1]:3000/recipes/${recipeId}/ingredients/${ingredientId}/delete`);
+  await axiosInstance.delete(`recipes/${recipeId}/ingredients/${ingredientId}/delete`);
 }
 
 export function useDeleteIngredientFromRecipe() {
@@ -103,12 +103,12 @@ export function useDeleteIngredientFromRecipe() {
 }
 
 async function searchSources(searchInput: string): Promise<{name: string}[]> {
-  const result = await axiosInstance.post("http://[::1]:3000/recipes/sources/search", { name: searchInput});
+  const result = await axiosInstance.post("recipes/sources/search", { name: searchInput});
   return result.data;
 }
 
 async function fetchTop10Sources(): Promise<{name: string}[]> {
-  const result = await axiosInstance.post("http://[::1]:3000/recipes/sources/search/top10");
+  const result = await axiosInstance.post("recipes/sources/search/top10");
   return result.data;
 }
 
