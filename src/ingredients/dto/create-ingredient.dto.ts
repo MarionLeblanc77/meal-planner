@@ -1,6 +1,5 @@
 import { IsString, IsOptional, Length, IsBoolean, IsArray } from 'class-validator';
-import { Transform } from 'class-transformer';
-import { Recipe } from '../../recipes/entities/recipe.entity.js';
+import { RecipeToIngredient } from '../../recipes/entities/recipe-ingredient.entity.js';
 
 export class CreateIngredientDto {
     @IsString()
@@ -13,5 +12,5 @@ export class CreateIngredientDto {
 
     @IsArray()
     @IsOptional()
-    recipes: Recipe[];
+    recipes: RecipeToIngredient[];
 }

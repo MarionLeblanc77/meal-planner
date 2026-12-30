@@ -12,7 +12,7 @@ export function useRecipes() {
     queryKey: ['recipes'],
     queryFn: fetchRecipes, 
     staleTime: 1000 * 60 * 2, 
-    select: (data) => data.slice(0, 20),
+    select: (data) => data,
   })
 }
 
@@ -30,7 +30,24 @@ export function useRecipe(id: number | undefined) {
   })
 }
 
-async function createOrEditRecipe(id: number | undefined, recipeData: RecipeInput): Promise<Recipe> {
+async function searchRecipes(searchInput: RecipeInput): Promise<Recipe[]> {
+  const result = await axiosInstance.post("http://[::1]:3000/recipes/search", searchInput);
+  return result.data;
+}
+
+export function useSearchRecipes(searchInput: RecipeInput | undefined) {
+  const hasCriteria = 
+    !!searchInput &&  
+    (!!searchInput.name || (searchInput.ingredientIds?.length ?? 0) > 0 || (searchInput.categoryIds?.length ?? 0) > 0);
+  return useQuery({
+    queryKey: ['search', 'recipes', searchInput],
+    queryFn: !hasCriteria ? fetchRecipes : () => searchRecipes(searchInput),
+    staleTime: 1000 * 60 * 2,
+    select: (data) => data
+  })
+}
+
+async function createOrEditRecipe(id: number | undefined, recipeData: RecipeInput): Promise<Recipe['id']> {
   const result = await axiosInstance.post(`http://[::1]:3000/recipes/${id ? id + '/edit' : ''}`, recipeData);
   return result.data;
 }
@@ -82,5 +99,24 @@ export function useDeleteIngredientFromRecipe() {
     onError: (error) => {
       console.error('Mutation échouée:', error.message)
     },
+  })
+}
+
+async function searchSources(searchInput: string): Promise<{name: string}[]> {
+  const result = await axiosInstance.post("http://[::1]:3000/recipes/sources/search", { name: searchInput});
+  return result.data;
+}
+
+async function fetchTop10Sources(): Promise<{name: string}[]> {
+  const result = await axiosInstance.post("http://[::1]:3000/recipes/sources/search/top10");
+  return result.data;
+}
+
+export function useSearchSources(searchInput: string | undefined) {
+  return useQuery({
+    queryKey: ['search', 'sources', searchInput],
+    queryFn: searchInput === undefined || searchInput === '' ? () => fetchTop10Sources() : () => searchSources(searchInput),
+    staleTime: 1000 * 60 * 2,
+    select: (data) => data
   })
 }

@@ -1,0 +1,75 @@
+.recipe-import{
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.recipe-import form {
+  width: 45%;
+}
+
+.recipe-import input[type="url"], .recipe-import input[type="file"]  {
+  margin: 0 0.5rem;
+  width: 100%;
+}
+
+.import-results ul {
+  list-style: none;
+  padding: 0;
+}
+
+.import-results li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  text-align: left;
+  border: solid 1px black;
+  padding: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.import_results_review_button{
+  margin: 1em;
+}
+
+.import-thumb {
+  width: 5rem;
+  height: 5rem;
+  object-fit: cover;
+}
+
+.import-info {
+  flex: 1;
+}
+
+.import-info p {
+  margin: 0.25rem 0;
+}
+
+.import-translation {
+  font-style: italic;
+}
+
+.import-cost {
+  opacity: 0.6;
+}
+
+/* Recipe form: review of an imported draft */
+.import-banner {
+  padding: 0.5rem;
+  margin: 10px;
+}
+
+.ingredient-new {
+  font-size: 0.75em;
+  border: solid 1px black;
+  border-radius: 0.5em;
+  padding: 0 0.4em;
+  margin-left: 0.4em;
+  background-color: rgb(165, 241, 165);
+}
+
+.ingredient-detail {
+  opacity: 0.7;
+  margin-left: 0.4em;
+}

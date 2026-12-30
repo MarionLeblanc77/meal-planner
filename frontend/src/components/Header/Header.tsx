@@ -13,12 +13,12 @@ export default function Header() {
         Home
       </NavLink>
       <NavLink
-        to="/recipes"
+        to="/recipes/add"
         className={({ isActive }) =>
           isActive ? "active" : ""
         }
       >
-        Recipes list
+        Add a recipe
       </NavLink>
       <NavLink
         to="/ingredients"
@@ -27,6 +27,14 @@ export default function Header() {
         }
       >
         Ingredients list
+      </NavLink>
+      <NavLink
+        to="/categories"
+        className={({ isActive }) =>
+          isActive ? "active" : ""
+        }
+      >
+        Categories list
       </NavLink>
     </div>
   );

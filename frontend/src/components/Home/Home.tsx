@@ -1,14 +1,10 @@
-import IngredientForm from '../Ingredients/IngredientForm/IngredientForm'
-import RecipeForm from '../Recipes/RecipeForm/RecipeForm'
-import Search from '../Search/Search'
-import { useRecipes } from '../../hooks/useRecipes'
+import RecipeSearch from '../Recipes/RecipeSearch/RecipeSearch'
 
 function Home() {
   return (
     <div>
-      <RecipeForm/>
-      <IngredientForm/>
-      <Search fetchHook={useRecipes()} emptySearchMsg="No recipes found"/>
+      <h1>Meal Planner</h1>
+      <RecipeSearch/>
     </div>
   )
 }

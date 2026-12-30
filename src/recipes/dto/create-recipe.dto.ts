@@ -1,7 +1,7 @@
 import { IsString, IsOptional, IsInt, Length, IsEnum, IsArray, ValidateNested } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
-import { Ingredient } from '../../ingredients/entities/ingredient.entity.js';
-import { CreateIngredientDto } from '../../ingredients/dto/create-ingredient.dto.js';
+import { CreateRecipeIngredientDto } from './create-recipe-ingredient.dto.js';
+import { PartialCategoryDto } from '../../categories/dto/partial-category.dto.js';
 
 export enum RecipeStatus {
   'Totry' = 0,
@@ -27,10 +27,48 @@ export class CreateRecipeDto {
   @Type(() => Number)
   @IsEnum(RecipeStatus)
   status: RecipeStatus = RecipeStatus.Totry;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 255)
+  originalSource?: string;
+
+  @Type(() => Number)
+  @IsOptional()
+  @IsInt()
+  ovenTemperatureCelsius?: number;
+  
+  @IsOptional()
+  @IsString()
+  ovenMode?: string;
+
+  @Type(() => Number)
+  @IsOptional()
+  @IsInt()
+  cookMinutes?: number;
+
+  @Type(() => Number)
+  @IsOptional()
+  @IsInt()
+  totalMinutes?: number;
+  
+  @IsOptional()
+  @IsString()
+  comments?: string;
+  
+  @IsOptional()
+  @IsString()
+  importedIngredients?: string;
+
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => CreateRecipeIngredientDto)
+  ingredients: CreateRecipeIngredientDto[];
   
   @IsArray()
   @IsOptional()
   @ValidateNested({ each: true })
-  @Type(() => CreateIngredientDto)
-  ingredients: CreateIngredientDto[];
+  @Type(() => PartialCategoryDto)
+  categories: PartialCategoryDto[];
 }

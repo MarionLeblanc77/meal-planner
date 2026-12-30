@@ -1,10 +1,115 @@
+body {
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+}
+
 .main-content {
   text-align: center;
   padding: 5rem;
+  width: 80vw;
+  margin: auto;
+}
+
+.section{
+  border: none;
+  padding: 1em;
+  margin: 1em;
+}
+
+.hidden {
+  display: none;
 }
 
 .form {
-  border: solid 1px black; 
-  padding: 5px; 
-  margin: 10px
+  border: solid 1px gray;
+  border-radius: 10px;
+  padding: 1em; 
+  margin: 0.5em;
+  text-align: left;
+}
+
+.title_label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1em;
+}
+
+label {
+  margin-right: 0.5em;
+}
+
+textarea {
+  vertical-align: top;
+}
+
+.text_with_icon {
+  display: flex;
+  justify-content: center;
+  gap: 0.5em;
+}
+
+.input_with_button {
+  display: flex;
+  width: 100%;
+}
+
+.chip_list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  list-style-type: none;
+}
+
+.vertical_chip_list{
+  padding: 0;
+  list-style-type: none;
+}
+
+.switch {
+   display: flex;
+   flex-direction: row;
+   align-items: center;
+   gap: 0.5rem;
+}
+
+.button_naked{
+  border: none;
+  background-color: transparent;
+}
+
+svg {
+  vertical-align: middle;
+}
+
+.input_naked{
+  border: none;
+  width: fit-content;
+}
+
+.onHover{
+  display: none;
+}
+
+.list_line{
+  vertical-align: baseline;
+}
+
+.list_line_name,
+.list_line_name_edit_field {
+  display: flex;
+  align-items: center;
+}
+
+.list_line_name {
+  justify-content: flex-end;
+  margin-right: 1.5rem;
+}
+
+.button_ongoing{
+  display: none;
+}
+
+.inline {
+  display: inline;
 }
