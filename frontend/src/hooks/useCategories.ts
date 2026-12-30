@@ -3,7 +3,7 @@ import { axiosInstance } from '../utils/axios.js'
 import type { Category, CategoryInput } from '../types/category.js';
 
 async function fetchCategories(): Promise<Category[]> {
-  const result = await axiosInstance.get("http://[::1]:3000/categories/");
+  const result = await axiosInstance.get("categories/");
   return result.data;
 }
 
@@ -17,7 +17,7 @@ export function useCategories() {
 }
 
 async function fetchCategory(id: number): Promise<Category> {
-  const result = await axiosInstance.get(`http://[::1]:3000/categories/${id}`);
+  const result = await axiosInstance.get(`categories/${id}`);
   return result.data;
 }
 
@@ -31,7 +31,7 @@ export function useCategory(id: number | undefined) {
 }
 
 async function searchCategories(searchInput: CategoryInput): Promise<Category[]> {
-  const result = await axiosInstance.post("http://[::1]:3000/categories/search", searchInput);
+  const result = await axiosInstance.post("categories/search", searchInput);
   return result.data;
 }
 
@@ -45,7 +45,7 @@ export function useSearchCategories(searchInput: CategoryInput | undefined) {
 }
 
 async function createOrEditCategory(id: number | undefined, categoryData: CategoryInput): Promise<Category> {
-  const result = await axiosInstance.post(`http://[::1]:3000/categories/${id ? id + '/edit' : ''}`, categoryData);
+  const result = await axiosInstance.post(`categories/${id ? id + '/edit' : ''}`, categoryData);
   return result.data;
 }
 
@@ -64,7 +64,7 @@ export function useCreateOrEditCategory() {
 }
 
 async function deleteCategory(id: number): Promise<void> {
-  await axiosInstance.delete(`http://[::1]:3000/categories/${id}/delete`);
+  await axiosInstance.delete(`categories/${id}/delete`);
 }
 
 export function useDeleteCategory() {

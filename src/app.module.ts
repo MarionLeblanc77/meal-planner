@@ -19,13 +19,17 @@ import { CategoriesModule } from './categories/categories.module.js';
     }),
     TypeOrmModule.forRoot({
       type: 'mysql',
-      host: process.env.DATABASE_HOST,
+      host: process.env.DATABASE_HOST ?? 'localhost',
       port: Number(process.env.DATABASE_PORT ?? 3306),
       username: process.env.DATABASE_USER,
       password: process.env.DATABASE_PASSWORD,
       database: process.env.DATABASE_NAME,
       autoLoadEntities: true,
       synchronize: process.env.ENVIRONMENT === 'dev',
+      extra: 
+      process.env.ENVIRONMENT === 'dev'
+        ? { allowPublicKeyRetrieval: true }
+        : {},
     }),
   ],
   controllers: [AppController],
