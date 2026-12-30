@@ -39,7 +39,7 @@ export class ImporterService {
     this.handlers = { website, image, pdf };
   }
 
-  async importFromUrl(rawUrl: string): Promise<ImportResult> {
+  async importFromUrl(rawUrl: string, userId: number): Promise<ImportResult> {
     let url: string;
     try {
       url = cleanUrl(rawUrl);
@@ -55,20 +55,21 @@ export class ImporterService {
           'Paste the caption text or upload a screenshot instead.',
       );
     }
-    return this.run({ kind: 'url', url });
+    return this.run({ kind: 'url', url}, userId);
   }
 
   async importFromFile(file: {
     originalname: string;
     mimetype: string;
     buffer: Buffer;
-  }): Promise<ImportResult> {
+  }, userId: number): Promise<ImportResult> {
     return this.run({
       kind: 'file',
       filename: file.originalname,
       mimeType: file.mimetype,
       data: file.buffer,
-    });
+    },
+    userId );
   }
 
   /** Runs extraction only (no DB) — used by the eval script. */
@@ -97,12 +98,12 @@ export class ImporterService {
     };
   }
 
-  private async run(input: ImportInput): Promise<ImportResult> {
+  private async run(input: ImportInput, userId: number): Promise<ImportResult> {
     const { source, recipes, usage } = await this.extract(input);
     if (!recipes.length) {
       throw new UnprocessableEntityException('No recipe was found in this source.');
     }
-    const existing = await this.ingredients.findAll();
+    const existing = await this.ingredients.findAll(userId);
     const matched = await Promise.all(
       recipes.map((recipe) => this.ingredientMatch.match(recipe, existing)),
     );

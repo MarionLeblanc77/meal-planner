@@ -1,7 +1,8 @@
-import { Entity, Column, PrimaryGeneratedColumn, DeleteDateColumn, UpdateDateColumn, CreateDateColumn, ManyToMany, JoinTable, OneToMany } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, DeleteDateColumn, UpdateDateColumn, CreateDateColumn, ManyToMany, JoinTable, OneToMany, type Relation, ManyToOne, Index } from 'typeorm';
 import { Category } from '../../categories/entities/category.entity.js';
 import { RecipeStatus } from '../dto/create-recipe.dto.js';
 import { RecipeToIngredient } from './recipe-ingredient.entity.js';
+import { User } from '../../users/entities/user.entity.js';
 
 @Entity()
 export class Recipe {
@@ -16,13 +17,6 @@ export class Recipe {
 
   @Column("int", { nullable: true })
   basePortions?: number;
-
-  @OneToMany(() => RecipeToIngredient, (recipeIngredient) => recipeIngredient.recipe, { cascade: ['insert'] })
-  ingredients: RecipeToIngredient[];
-
-  @ManyToMany(() => Category, (category) => category.recipes, { cascade: ['insert'] })
-  @JoinTable()
-  categories: Category[];
 
   @Column({
     type: 'enum',
@@ -51,6 +45,16 @@ export class Recipe {
   
   @Column("text", { nullable: true })
   importedIngredients?: string;
+
+  @OneToMany(() => RecipeToIngredient, (recipeIngredient) => recipeIngredient.recipe, { cascade: ['insert'] })
+  ingredients: RecipeToIngredient[];
+
+  @ManyToMany(() => Category, (category) => category.recipes, { cascade: ['insert'] })
+  @JoinTable()
+  categories: Category[];
+  
+  @ManyToOne(() => User, (user) => user.recipes)
+  user: Relation<User>
 
   @CreateDateColumn()
   createdAt: Date;

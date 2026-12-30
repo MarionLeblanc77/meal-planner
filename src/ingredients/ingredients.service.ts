@@ -14,23 +14,32 @@ export class IngredientsService {
     private readonly ingredientRepository: Repository<Ingredient>,
   ) {}
 
-  async create(createIngredientDto: CreateIngredientDto): Promise<Ingredient>{
-    return await this.ingredientRepository.save(createIngredientDto);
+  async create(createIngredientDto: CreateIngredientDto, userId: number): Promise<Ingredient>{
+    return await this.ingredientRepository.save(this.ingredientRepository.create(
+      {
+        ...createIngredientDto,
+        user: { id: userId }
+      }
+    ));
   }
 
-  async findAll(): Promise<Ingredient[]> {
+  async findAll(userId: number): Promise<Ingredient[]> {
+    console.log(userId)
     return await this.ingredientRepository.find({
+      where: { user: { id: userId }},
       order: {
         name: 'ASC',
       },
     });
   }
 
-  async search(searchIngredientDto: SearchIngredientDto): Promise<Ingredient[]> {
+  async search(searchIngredientDto: SearchIngredientDto, userId: number): Promise<Ingredient[]> {
     const ingredientIds = searchIngredientDto.ingredientIds || undefined;
     const query = this.ingredientRepository
       .createQueryBuilder('ingredient')
-      .where('ingredient.name like :name')
+      .innerJoinAndSelect('ingredient.user', 'user')
+      .andWhere("user.id = :userId", { userId })
+      .andWhere('ingredient.name like :name')
       .setParameter('name', `%${searchIngredientDto.name}%`);
 
     if (ingredientIds) {
@@ -46,16 +55,18 @@ export class IngredientsService {
     // });
   }
 
-  async findTop10NotSelected(ingredients: Ingredient[]): Promise<Ingredient[]> {
+  async findTop10NotSelected(ingredients: Ingredient[], userId: number): Promise<Ingredient[]> {
     const ingredientIds = ingredients.map((ing) => ing.id);
 
     const query = this.ingredientRepository
       .createQueryBuilder('ingredient')
+      .innerJoinAndSelect('ingredient.user', 'user')
+      .andWhere("user.id = :userId", { userId })
       .leftJoin(RecipeToIngredient, 'recipe_to_ingredient', 'recipe_to_ingredient.ingredient_id = ingredient.id')
       .addSelect('COUNT(recipe_to_ingredient.recipeToIngredientId)', 'occurenceCount');
 
     if (ingredientIds.length > 0) {
-      query.where('ingredient.id NOT IN (:...ingredientIds)');
+      query.andWhere('ingredient.id NOT IN (:...ingredientIds)');
     }
 
     query.groupBy('ingredient.id')
@@ -66,15 +77,15 @@ export class IngredientsService {
     return await query.getMany();
   }
 
-  async findOne(id: number): Promise<Ingredient | null> {
-    return await this.ingredientRepository.findOneBy({ id });
+  async findOne(id: number, userId: number): Promise<Ingredient | null> {
+    return await this.ingredientRepository.findOneBy({ id, user: { id: userId } });
   }
 
-  async update(id: number, updateIngredientDto: PartialIngredientDto): Promise<void> {
-    await this.ingredientRepository.update(id, updateIngredientDto);
+  async update(id: number, updateIngredientDto: PartialIngredientDto, userId: number): Promise<void> {
+    await this.ingredientRepository.update({ id, user: { id: userId }}, updateIngredientDto);
   }
 
-  async remove(id: number): Promise<void> {
-    await this.ingredientRepository.delete(id);
+  async remove(id: number, userId: number): Promise<void> {
+    await this.ingredientRepository.delete({id, user: { id: userId }});
   }
 }

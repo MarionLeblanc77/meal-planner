@@ -15,6 +15,6 @@ export class RefreshToken {
   @CreateDateColumn()
   createdAt: Date;
 
-  @ManyToOne(() => User, (user) => user.refreshToken)
+  @ManyToOne(() => User, (user) => user.refreshTokens)
   user: Relation<User>
 }
