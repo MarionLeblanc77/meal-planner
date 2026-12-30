@@ -1,3 +1,4 @@
+import type { NextFunction, Request, Response } from 'express';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
@@ -14,7 +15,22 @@ async function bootstrap() {
     routeResolutionStrategy: 'specificity',
   });
   app.setLocal('layout', 'layouts/app');
-  
+  app.setGlobalPrefix('api');
+
+  const frontendDist = join(import.meta.dirname, '..', 'frontend', 'dist');
+  app.useStaticAssets(frontendDist);
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (
+      req.method !== 'GET' ||
+      req.path === '/api' ||
+      req.path.startsWith('/api/')
+    ) {
+      next();
+      return;
+    }
+
+    res.sendFile(join(frontendDist, 'index.html'));
+  });
   app.useStaticAssets(join(import.meta.dirname, '..', 'public'));
   app.setBaseViewsDir(join(import.meta.dirname, '..', 'views'));
   app.useGlobalPipes(new ValidationPipe({ transform: true }));
